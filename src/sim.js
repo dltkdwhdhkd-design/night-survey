@@ -32,7 +32,7 @@ export class Sim {
   has(e) { return this.x.ev.includes(e); }
   is(id) { const g = this.x.g; return g === GI[id] || (g === GI.jangsan && this.x.mim === GI[id]); }
   /* ───── 사람 ───── */
-  join(p, n) { const k = 'P:' + p; if (this.S[k]) this.mod(k, { on: 1, n }); else { this.set(k, { n, st: 0, in: 0, on: 1, hid: '', rev: 0, rv: 0 }); this.x.san[p] = 100; } }
+  join(p, n, c = 0) { const k = 'P:' + p; if (this.S[k]) this.mod(k, { on: 1, n, c }); else { this.set(k, { n, c, st: 0, in: 0, on: 1, hid: '', rev: 0, rv: 0 }); this.x.san[p] = 100; } }
   leave(p) { if (!this.P(p)) return; for (const k of this.items(p)) this.drop(p, k); this.mod('P:' + p, { on: 0, hid: '' }); delete this.pos[p]; this.okCheck(); }
   items(p) { return Object.keys(this.S).filter(k => k.startsWith('I:') && this.S[k].h === p); }
   move(p, a) { const P = this.P(p); if (!P || !Array.isArray(a)) return; const [x, y, z, yaw, pit, fl] = a.map(Number), o = this.pos[p], t = this.now; if (![x, y, z, yaw].every(Number.isFinite)) return; let v = o?.v || 0; if (o && t > o.t + .02) { v = Math.min(6, Math.hypot(x - o.x, z - o.z) / (t - o.t)); v = o.v * .4 + v * .6; } this.pos[p] = { x, y, z, yaw, pit, t: o && t <= o.t + .02 ? o.t : t, v, fl: fl | 0 }; }
