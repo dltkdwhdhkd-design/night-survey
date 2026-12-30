@@ -6,9 +6,9 @@ def vn(P,F):
     return nrm(N)
 if LITE:   # 태블릿용 : 머리카락 마디를 반으로
     for h in('hairA','hairB'):
-        p=PT[h]; n=len(p['P'])//81; keep=np.concatenate([[c*81+r*3+k for r in range(0,27,2) for k in range(3)] for c in range(n)]); 
-        for q in('P','UV','W','N'): p[q]=p[q][keep]
-        p['F']=[f for c in range(n) for i in range(13) for k in range(2) for e in [c*42+i*3+k] for f in [[e,e+1,e+4,e+3]]]
+        p=PT[h]; rg=p['ring']; m=rg*2; n=len(p['P'])//m; ks=[0,1,2]+list(range(4,rg-1,2))+[rg-1]; keep=np.concatenate([[c*m+r*2+k for r in ks for k in range(2)] for c in range(n)]); 
+        for q in('P','UV','W','N','C'): p[q]=p[q][keep]
+        L_=len(ks); p['F']=[[c*L_*2+i*2,c*L_*2+i*2+1,c*L_*2+i*2+3,c*L_*2+i*2+2] for c in range(n) for i in range(L_-1)]
 bin_=bytearray(); views=[];accs=[]
 def acc(a,ct,ty,tgt=34962,norm=False,mm=False):
     while len(bin_)%4: bin_.append(0)
@@ -28,7 +28,7 @@ for gi,(g,ks) in enumerate(groups.items()):
             big=fbm(P,.55,4,3); m2=fbm(P*[1,.35,1],1.4,4,4); y=P[:,1]; hem=sst(-1.5,-6.2,y+(big-.5)*5); damp=sst(.48,.62,m2)
             C=C*(1-.62*hem)[:,None]*np.array([1,1,1]); C=C*(1-hem[:,None]*np.array([.0,.12,.22])); C*=(1-.42*damp)[:,None]; mil=sst(.60,.72,fbm(P,2.6,4,6)); C*=1-mil[:,None]*np.array([.42,.36,.40]); neck=np.exp(-((y-8.2)/.9)**2)*(P[:,2]>0); C*=(1-.45*neck*sst(.3,.6,m2+.15))[:,None]
         if p['mat']=='hair': 
-            rr_=14 if LITE else 27; b=n//rr_//3; r=np.random.default_rng(3).uniform(.55,1.25,b); C=np.repeat(np.repeat(r,rr_*3)[:,None],3,1)
+            C=np.repeat(p['C'][:,None],3,1)
         W=p['W']; o=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,o,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); wi=np.round(w*65535).astype(int); wi[:,0]+=65535-wi.sum(1)
         mo=p.get('morph') or ([np.zeros_like(P)]*3 if hasm else None)
         if UV.ndim==3:

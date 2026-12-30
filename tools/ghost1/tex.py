@@ -139,7 +139,7 @@ def skin(name,n,wrap=False,rad=None):
         for k in range(6):
             x0=rng.uniform(-.30,.30); ln=rng.uniform(.2,1.1); y=m[1]-.07-P[:,1]; xx=x0+.03*np.sin(P[:,1]*6+k); ww=rng.uniform(.008,.019); dr=np.exp(-((P[:,0]-xx)/ww)**2)*sst(0,.05,y)*(1-sst(ln*.7,ln,y))*(P[:,2]>.85); col=lerp(col,[.028,.012,.012],dr*(.55+.4*fine)); ro-=dr*.26
         fy=P[:,1]-(eL[1]+.62); fl=np.sin(P[:,1]*46+fbm(P*[1,.3,1],3,3,38)*6+np.cos(P[:,0]*3)*1.2)*np.exp(-(fy/.38)**2)*(P[:,2]>.9); h+=fl*.0028; col*=(1-.06*np.clip(-fl,0,1))[:,None]   # 이마 주름
-        q_=P-HC; ph=np.abs(np.arctan2(q_[:,0],q_[:,2])); ln_=np.interp(ph,[0,.6,1.1,1.55,1.9,2.4,3.15],[.92,.86,.55,.30,.05,-.55,-.80])+(eL[1]+eR[1])/2; ear=(abs(P[:,0])>.70)&(P[:,1]<eL[1]+.15)&(P[:,2]>.35); sca=sst(-.10,.10,P[:,1]-ln_+(fine-.5)*.35)*(~ear); col=lerp(col,[.035,.030,.030],sca*.93); ro+=sca*.1
+        q_=P-HC; ph=np.abs(np.arctan2(q_[:,0],q_[:,2])); ln_=np.interp(ph,[0,.35,.7,1.1,1.55,1.9,2.4,3.15],[.95,.90,.74,.30,.08,-.05,-.58,-.84])+(eL[1]+eR[1])/2; ear=(abs(P[:,0])>.70)&(P[:,1]<eL[1]+.15)&(P[:,2]>.35); sca=sst(-.10,.10,P[:,1]-ln_+(fine-.5)*.35)*(~ear); col=lerp(col,[.035,.030,.030],sca*.93); ro+=sca*.1
     if name=='limbs':
         tip=np.zeros(L)
         for sd in 'LR':

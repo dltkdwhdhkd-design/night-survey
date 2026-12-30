@@ -13,19 +13,22 @@ export async function loadGhost(base, { lite = false, renderer } = {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const tl = new THREE.TextureLoader(), an = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
   const tex = (f, srgb, rep) => tl.loadAsync(base + f).then(t => { t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; });
-  const [g, rig, hc, hn, hr, lc, ln, lr, bc, bn, br, cc, cn, fc, hac, ec, tc, flc] = await Promise.all([
-    loader.loadAsync(base + (lite ? 'ghost1-lite.glb' : 'ghost1.glb')), fetch(base + 'ghost1.json').then(r => r.json()),
+  const [g, rig, han, hc, hn, hr, lc, ln, lr, bc, bn, br, cc, cn, fc, hac, ec, tc, flc] = await Promise.all([
+    loader.loadAsync(base + (lite ? 'ghost1-lite.glb' : 'ghost1.glb')), fetch(base + 'ghost1.json').then(r => r.json()), tex('hair_n.webp'),
     tex('head_c.webp', 1, [1, 1]), tex('head_n.webp', 0, [1, 1]), tex('head_r.webp', 0, [1, 1]), tex('limbs_c.webp', 1), tex('limbs_n.webp'), tex('limbs_r.webp'), tex('torso_c.webp', 1), tex('torso_n.webp'), tex('torso_r.webp'),
     tex('cloth_c.webp', 1, [6, 6]), tex('cloth_n.webp', 0, [6, 6]), tex('fringe_c.webp', 1, [1, 1]), tex('hair_c.webp', 1), tex('eye_c.webp', 1), tex('teeth_c.webp', 1), tex('flesh_c.webp', 1, [2, 2])]);
   const P = o => new THREE.MeshPhysicalMaterial({ vertexColors: true, color: 0xffffff, ...o }), skin = (c, n, r, s) => P({ map: c, normalMap: n, roughnessMap: r, normalScale: new THREE.Vector2(s, s), roughness: 1, metalness: 0, clearcoat: .22, clearcoatRoughness: .42 });
-  const hair = new THREE.MeshStandardMaterial({ map: hac, vertexColors: true, roughness: .43, metalness: 0, alphaTest: .42, side: THREE.DoubleSide, alphaToCoverage: !lite });
+  // 머릿결 : 빛이 가닥을 가로질러 길게 번지고, 멀어져도 가는 올이 사라지지 않게 한다
+  const hair = new THREE.MeshPhysicalMaterial({ map: hac, normalMap: han, normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .36, metalness: 0, specularIntensity: .34, specularColor: new THREE.Color(.80, .84, .92), anisotropy: .5, anisotropyRotation: 0, alphaTest: .40, side: THREE.DoubleSide, alphaToCoverage: true });
+  hair.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    { vec2 tx = vMapUv * vec2(textureSize(map, 0)); vec2 ax = dFdx(tx), ay = dFdy(tx); float lod = max(0., .5 * log2(max(dot(ax, ax), dot(ay, ay)))); diffuseColor.a = min(1., diffuseColor.a * (1. + lod * .30)); }`); };
   const M = {
     skin_head: skin(hc, hn, hr, .85), skin_limb: skin(lc, ln, lr, 1.0), skin_body: skin(bc, bn, br, 1.0),
     flesh: P({ map: flc, roughness: .28, clearcoat: .6, clearcoatRoughness: .2, side: THREE.DoubleSide }), teeth: P({ map: tc, roughness: .3, clearcoat: .5, clearcoatRoughness: .2 }),
     eye: P({ map: ec, roughness: .12, clearcoat: 1, clearcoatRoughness: .04, emissive: 0xffffff, emissiveMap: ec, emissiveIntensity: .015 }), nail: P({ color: 0x3a2c22, roughness: .38, side: THREE.DoubleSide }),
     cloth: new THREE.MeshStandardMaterial({ map: cc, normalMap: cn, normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .93, side: THREE.DoubleSide }),
     fringe: new THREE.MeshStandardMaterial({ map: fc, vertexColors: true, roughness: .95, side: THREE.DoubleSide, alphaTest: .35, alphaToCoverage: !lite }), hairA: hair, hairB: hair };
-  for (const k in M) if (k !== 'nail') { if (k === 'cloth' || k === 'fringe') M[k].color.setRGB(.98, 1.0, 1.04); else M[k].color.setScalar(k.startsWith('skin') ? 1.34 : k.startsWith('hair') ? .62 : 1.3); }
+  for (const k in M) if (k !== 'nail') { if (k === 'cloth' || k === 'fringe') M[k].color.setRGB(.98, 1.0, 1.04); else M[k].color.setScalar(k.startsWith('skin') ? 1.34 : k.startsWith('hair') ? .55 : 1.3); }
   if (lite) g.scene.traverse(o => { if (o.name === 'hairB') o.visible = false; });
   return new Ghost(g.scene, rig, M);
 }
@@ -128,7 +131,7 @@ export class Ghost {
         if (hair && sc > .01) { // 비명 : 머리카락이 얼굴 양옆과 뒤로 밀려난다
           const a = sc * dt * dt * (c.front ? 46 : 26) * (1 + .5 * noise(t * 12 + c.h * 40, i)); p.addScaledVector(rt, a * (c.side + .25 * noise(t * 7 + c.h * 9, 3))); p.addScaledVector(fw, -a * .55); p.y += a * (.10 + .25 * c.h); }
         // 뿌리 쪽은 모양을 지킨다
-        const u = i / c.p.length, k = hair ? (i === 1 ? .9 : i === 2 ? .55 : i === 3 ? .20 * (1 - sc * .9) : .012 * (1 - sc)) : c.kind === 'skirt' ? .16 * (1 - u) + .012 : .06 * (1 - u) + .004; tg.copy(c.rel[i]).applyMatrix4(pw); p.lerp(tg, 1 - Math.pow(1 - k, dt * 60));
+        const u = i / c.p.length, k = hair ? (i === 1 ? .9 : i === 2 ? .55 : i === 3 ? (c.front ? .20 : .34) * (1 - sc * .9) : .012 * (1 - sc)) : c.kind === 'skirt' ? .16 * (1 - u) + .012 : .06 * (1 - u) + .004; tg.copy(c.rel[i]).applyMatrix4(pw); p.lerp(tg, 1 - Math.pow(1 - k, dt * 60));
       }
       const ow = this._ow || (this._ow = V()); if (!hair) ow.copy(c.out).transformDirection(pw);
       for (let r = 0; r < (hair ? 2 : 3); r++) {
