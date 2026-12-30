@@ -64,7 +64,7 @@ export class Ghost {
     const S = W.idle + W.stare + W.walk + W.chase + W.scream || 1; for (const k in W) W[k] /= S; if (ctx.look) this.look.lerp(ctx.look, 1 - Math.exp(-9 * dt));
     // 쫓아올 때는 동작이 뚝뚝 끊겨 보이게 한다
     this.stutter -= dt; const jerk = W.chase > .5 || W.walk > .5; if (!jerk || this.stutter <= 0) { this.stutter = W.chase > .5 ? .032 + .05 * hash(Math.floor(t * 9)) : .05 * hash(Math.floor(t * 5)); this.pt = t; this.pp = this.phase; }
-    const cad = W.walk * .62 + W.chase * 2.35; this.phase += cad * dt; this.speed = W.walk * .55 + W.chase * 3.0;
+    const cad = W.walk * .62 + W.chase * 2.35, ps = Math.floor(this.phase * 2); this.phase += cad * dt; if (cad > .2 && Math.floor(this.phase * 2) !== ps) this.onStep?.(W.chase > .5); this.speed = W.walk * .55 + W.chase * 3.0;
     this._pose(jerk ? this.pt : t, jerk ? this.pp : this.phase, dt); this.root.updateMatrixWorld(true);
     if (this.sim) { const n = dt > .022 ? 2 : 1; for (let i = 0; i < n; i++) this._sim(dt / n, i, n); this._fit(); }
   }
@@ -73,7 +73,7 @@ export class Ghost {
   _pose(t, ph, dt) {
     const W = this.w, b = this.b, id = W.idle, st = W.stare, wk = W.walk, ch = W.chase, sc = W.scream, tau = Math.PI * 2, s1 = Math.sin(ph * tau), c1 = Math.cos(ph * tau);
     // 목이 갑자기 꺾이는 움직임
-    this.nextCrack -= dt; if (this.nextCrack < 0) { this.nextCrack = (ch > .5 ? .18 : wk > .5 ? .7 : 1.6) + Math.random() * (ch > .5 ? .35 : 2.8); const a = ch > .5 ? .30 : .34; this.neckKick.set((Math.random() - .5) * a * .7, (Math.random() - .5) * a, (Math.random() - .5) * a * 1.7); }
+    this.nextCrack -= dt; if (this.nextCrack < 0) { this.nextCrack = (ch > .5 ? .18 : wk > .5 ? .7 : 1.6) + Math.random() * (ch > .5 ? .35 : 2.8); const a = ch > .5 ? .30 : .34; this.onCrack?.(ch > .5); this.neckKick.set((Math.random() - .5) * a * .7, (Math.random() - .5) * a, (Math.random() - .5) * a * 1.7); }
     this.neckAng.lerp(this.neckKick, 1 - Math.exp(-(26) * dt));
     const br = Math.sin(t * 1.7) * .5 + Math.sin(t * .63) * .5, tr = noise(t * 17, 1) * .006 + noise(t * 31, 2) * .004;
     // 골반

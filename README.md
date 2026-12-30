@@ -1,10 +1,12 @@
 # 야간조사반
 - `school.html` : 폐교 둘러보기. 건물 바깥과 2층 복도를 손전등 들고 걷는다 (`?p=in` 복도부터, `?q=lite` 태블릿용, `?q=high` 고화질)
+- `sounds.html` : 음악과 효과음 모아 듣기. 소리는 모두 `tools/sound/make.py` 로 합성했다(외부 음원 없음)
 - `ghost.html` : 귀신 형체 1 보기(서 있기, 쳐다보기, 걸어오기, 쫓아오기, 비명, 밝게 살펴보기, 뼈대 보기)
 - `art-request.html` : 이미지 AI 요청서
 - `src/ghost.js` : 형체 불러오기, 동작, 머리카락·옷자락 물리
 - `models/ghost1/` : 모델과 질감. `ghost1-lite.glb` 는 태블릿용
 - `src/env.js` : 폐교 안팎 모델과 외벽 재질(칠·옛 칠·미장·벽돌을 겹쳐 벗겨짐 지도로 섞음)
+- `src/sound.js` : 상황 따라 겹치는 음악, 자리에서 나는 효과음
 - `src/walk.js` : 둘러보기 화면
 - `models/ext/`, `models/school/` : 외관, 복도 모델과 구운 조명. `tex/` 질감, `tex/lite/` 태블릿용
 - `tools/env/` : 폐교를 만드는 스크립트

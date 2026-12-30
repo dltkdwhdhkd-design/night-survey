@@ -1,0 +1,416 @@
+{
+"bgm_out": {
+"g": "음악",
+"t": "건물 바깥 배경음악",
+"len": 72.0,
+"loop": true
+},
+"bgm_in": {
+"g": "음악",
+"t": "복도 배경음악 (낡은 풍금)",
+"len": 80.0,
+"loop": true
+},
+"bgm_tension": {
+"g": "음악",
+"t": "귀신이 가까울 때",
+"len": 36.0,
+"loop": true
+},
+"bgm_chase": {
+"g": "음악",
+"t": "쫓아올 때",
+"len": 31.5789342,
+"loop": true
+},
+"amb_wind": {
+"g": "배경",
+"t": "바람 (바깥)",
+"len": 40.0,
+"loop": true
+},
+"amb_room": {
+"g": "배경",
+"t": "빈 건물 (물방울, 나무 튀는 소리)",
+"len": 36.0,
+"loop": true
+},
+"step_wood1": {
+"g": "발소리",
+"t": "나무 마루 발소리 1",
+"len": 0.8,
+"loop": false
+},
+"step_wood2": {
+"g": "발소리",
+"t": "나무 마루 발소리 2",
+"len": 0.8,
+"loop": false
+},
+"step_wood3": {
+"g": "발소리",
+"t": "나무 마루 발소리 3",
+"len": 0.8,
+"loop": false
+},
+"step_wood4": {
+"g": "발소리",
+"t": "나무 마루 발소리 4",
+"len": 0.8,
+"loop": false
+},
+"step_wood5": {
+"g": "발소리",
+"t": "나무 마루 발소리 5",
+"len": 0.8,
+"loop": false
+},
+"step_wood6": {
+"g": "발소리",
+"t": "나무 마루 발소리 6",
+"len": 0.8,
+"loop": false
+},
+"step_conc1": {
+"g": "발소리",
+"t": "시멘트 발소리 1",
+"len": 0.8,
+"loop": false
+},
+"step_conc2": {
+"g": "발소리",
+"t": "시멘트 발소리 2",
+"len": 0.8,
+"loop": false
+},
+"step_conc3": {
+"g": "발소리",
+"t": "시멘트 발소리 3",
+"len": 0.8,
+"loop": false
+},
+"step_conc4": {
+"g": "발소리",
+"t": "시멘트 발소리 4",
+"len": 0.8,
+"loop": false
+},
+"step_conc5": {
+"g": "발소리",
+"t": "시멘트 발소리 5",
+"len": 0.8,
+"loop": false
+},
+"step_dirt1": {
+"g": "발소리",
+"t": "흙과 마른 풀 발소리 1",
+"len": 0.8,
+"loop": false
+},
+"step_dirt2": {
+"g": "발소리",
+"t": "흙과 마른 풀 발소리 2",
+"len": 0.8,
+"loop": false
+},
+"step_dirt3": {
+"g": "발소리",
+"t": "흙과 마른 풀 발소리 3",
+"len": 0.8,
+"loop": false
+},
+"step_dirt4": {
+"g": "발소리",
+"t": "흙과 마른 풀 발소리 4",
+"len": 0.8,
+"loop": false
+},
+"step_dirt5": {
+"g": "발소리",
+"t": "흙과 마른 풀 발소리 5",
+"len": 0.8,
+"loop": false
+},
+"step_dirt6": {
+"g": "발소리",
+"t": "흙과 마른 풀 발소리 6",
+"len": 0.8,
+"loop": false
+},
+"creak1": {
+"g": "건물",
+"t": "마루 삐걱 1",
+"len": 4.0990703,
+"loop": false
+},
+"creak2": {
+"g": "건물",
+"t": "마루 삐걱 2",
+"len": 4.593356,
+"loop": false
+},
+"creak3": {
+"g": "건물",
+"t": "마루 삐걱 3",
+"len": 4.1647619,
+"loop": false
+},
+"creak4": {
+"g": "건물",
+"t": "마루 삐걱 4",
+"len": 4.0775737,
+"loop": false
+},
+"creak5": {
+"g": "건물",
+"t": "마루 삐걱 5",
+"len": 4.2028798,
+"loop": false
+},
+"door_open1": {
+"g": "건물",
+"t": "미닫이문 여는 소리 1",
+"len": 5.5999773,
+"loop": false
+},
+"door_open2": {
+"g": "건물",
+"t": "미닫이문 여는 소리 2",
+"len": 5.5999773,
+"loop": false
+},
+"door_open3": {
+"g": "건물",
+"t": "미닫이문 여는 소리 3",
+"len": 5.5999773,
+"loop": false
+},
+"door_slam1": {
+"g": "건물",
+"t": "문이 쾅 닫힘 1",
+"len": 4.1999773,
+"loop": false
+},
+"door_slam2": {
+"g": "건물",
+"t": "문이 쾅 닫힘 2",
+"len": 4.1999773,
+"loop": false
+},
+"knock1": {
+"g": "건물",
+"t": "똑똑 두드리는 소리 1",
+"len": 5.7999773,
+"loop": false
+},
+"knock2": {
+"g": "건물",
+"t": "똑똑 두드리는 소리 2",
+"len": 5.7999773,
+"loop": false
+},
+"swing1": {
+"g": "건물",
+"t": "그네 쇠사슬 1",
+"len": 3.8999773,
+"loop": false
+},
+"swing2": {
+"g": "건물",
+"t": "그네 쇠사슬 2",
+"len": 4.1999773,
+"loop": false
+},
+"swing3": {
+"g": "건물",
+"t": "그네 쇠사슬 3",
+"len": 4.4999773,
+"loop": false
+},
+"glass": {
+"g": "건물",
+"t": "유리 깨지는 소리",
+"len": 4.9999773,
+"loop": false
+},
+"chime": {
+"g": "건물",
+"t": "고장 난 학교 종",
+"len": 16.1999773,
+"loop": false
+},
+"torch": {
+"g": "물건",
+"t": "손전등 딸깍",
+"len": 0.16,
+"loop": false
+},
+"paper": {
+"g": "물건",
+"t": "종이 바스락",
+"len": 0.8,
+"loop": false
+},
+"heart": {
+"g": "몸",
+"t": "심장 소리",
+"len": 0.95,
+"loop": true
+},
+"gh_croak1": {
+"g": "귀신",
+"t": "목 긁는 소리 1",
+"len": 3.6999773,
+"loop": false
+},
+"gh_croak2": {
+"g": "귀신",
+"t": "목 긁는 소리 2",
+"len": 4.4999773,
+"loop": false
+},
+"gh_croak3": {
+"g": "귀신",
+"t": "목 긁는 소리 3",
+"len": 3.0999773,
+"loop": false
+},
+"gh_breath1": {
+"g": "귀신",
+"t": "귓가의 숨소리 1",
+"len": 1.9,
+"loop": false
+},
+"gh_breath2": {
+"g": "귀신",
+"t": "귓가의 숨소리 2",
+"len": 2.2999773,
+"loop": false
+},
+"gh_breath3": {
+"g": "귀신",
+"t": "귓가의 숨소리 3",
+"len": 1.6,
+"loop": false
+},
+"gh_whisper1": {
+"g": "귀신",
+"t": "속삭임 1",
+"len": 2.7599773,
+"loop": false
+},
+"gh_whisper2": {
+"g": "귀신",
+"t": "속삭임 2",
+"len": 2.5499773,
+"loop": false
+},
+"gh_whisper3": {
+"g": "귀신",
+"t": "속삭임 3",
+"len": 2.7599773,
+"loop": false
+},
+"gh_whisper4": {
+"g": "귀신",
+"t": "속삭임 4",
+"len": 2.7599773,
+"loop": false
+},
+"gh_moan1": {
+"g": "귀신",
+"t": "멀리서 우는 신음 1",
+"len": 7.1,
+"loop": false
+},
+"gh_moan2": {
+"g": "귀신",
+"t": "멀리서 우는 신음 2",
+"len": 7.7,
+"loop": false
+},
+"gh_weep1": {
+"g": "귀신",
+"t": "흐느끼는 소리 1",
+"len": 8.5,
+"loop": false
+},
+"gh_weep2": {
+"g": "귀신",
+"t": "흐느끼는 소리 2",
+"len": 8.5,
+"loop": false
+},
+"gh_scream1": {
+"g": "귀신",
+"t": "비명 1",
+"len": 4.9499773,
+"loop": false
+},
+"gh_scream2": {
+"g": "귀신",
+"t": "비명 2",
+"len": 5.2999773,
+"loop": false
+},
+"gh_crack1": {
+"g": "귀신",
+"t": "목 꺾이는 소리 1",
+"len": 1.7999546,
+"loop": false
+},
+"gh_crack2": {
+"g": "귀신",
+"t": "목 꺾이는 소리 2",
+"len": 1.7999546,
+"loop": false
+},
+"gh_crack3": {
+"g": "귀신",
+"t": "목 꺾이는 소리 3",
+"len": 1.7999546,
+"loop": false
+},
+"gh_crack4": {
+"g": "귀신",
+"t": "목 꺾이는 소리 4",
+"len": 1.7999546,
+"loop": false
+},
+"gh_laugh": {
+"g": "귀신",
+"t": "멀리서 웃는 소리",
+"len": 5.5,
+"loop": false
+},
+"gh_hum": {
+"g": "귀신",
+"t": "콧노래 (자장가풍, 새로 지은 가락)",
+"len": 16.5,
+"loop": false
+},
+"sting1": {
+"g": "깜짝",
+"t": "깜짝 놀라는 소리 1",
+"len": 5.7999773,
+"loop": false
+},
+"sting2": {
+"g": "깜짝",
+"t": "깜짝 놀라는 소리 2",
+"len": 5.7999773,
+"loop": false
+},
+"sting3": {
+"g": "깜짝",
+"t": "깜짝 놀라는 소리 3",
+"len": 5.7999773,
+"loop": false
+},
+"riser": {
+"g": "깜짝",
+"t": "조여 오는 소리",
+"len": 8.1999773,
+"loop": false
+}
+}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>야간조사반 · 소리 모음</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#0d0d0b;color:#cfcabd;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:24px 18px 60px;max-width:760px;margin:auto}
+h1{font-size:24px;margin:0 0 6px}p{margin:0 0 18px;color:#8f8a7c;font-size:15px;line-height:1.6}h2{font-size:17px;margin:28px 0 8px;color:#e8dfc2}
+a{color:#cfcabd}.l{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+button{font:500 15px/1.35 inherit;font-family:inherit;text-align:left;color:#cfcabd;background:#1a1915;border:1px solid #3a362c;border-radius:4px;padding:12px;display:flex;justify-content:space-between;gap:10px;touch-action:manipulation}
+button span{color:#8f8a7c;font-size:13px;white-space:nowrap}button[aria-pressed=true]{background:#8d8468;color:#12110d;border-color:#8d8468}button[aria-pressed=true] span{color:#2c291f}button:focus-visible{outline:2px solid #e8dfc2}
+</style></head><body><h1>소리 모음</h1><p>누르면 들리고 다시 누르면 멈춥니다. 비명과 깜짝 소리는 큽니다. <a href="school.html">폐교 둘러보기</a> · <a href="ghost.html">귀신 보기</a></p><div id="r"></div>
+<script type="module">
+const M = await fetch('./sound/sounds.json').then(r => r.json()), G = {}; for (const [k, m] of Object.entries(M)) (G[m.g] ||= []).push([k, m]);
+const a = new Audio(); let cur; const stop = () => { a.pause(); cur?.setAttribute('aria-pressed', false); cur = null; }; a.onended = () => { const m = cur && M[cur.dataset.k]; if (m?.loop) { a.currentTime = 0; a.play(); } else stop(); };
+for (const g of ['음악', '귀신', '깜짝', '건물', '배경', '발소리', '몸', '물건']) { if (!G[g]) continue; const h = document.createElement('h2'); h.textContent = g; const d = document.createElement('div'); d.className = 'l'; for (const [k, m] of G[g]) { const b = document.createElement('button'); b.dataset.k = k; b.setAttribute('aria-pressed', false); b.textContent = m.t; const s = document.createElement('span'); s.textContent = m.len >= 10 ? Math.round(m.len) + '초' : m.len.toFixed(1) + '초'; b.append(s); b.onclick = () => { if (cur === b) return stop(); stop(); cur = b; b.setAttribute('aria-pressed', true); a.src = './sound/' + k + '.mp3'; a.play().catch(() => stop()); }; d.append(b); } document.querySelector('#r').append(h, d); }
+window.__n = document.querySelectorAll('button').length;
+</script></body></html>
