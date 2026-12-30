@@ -8,7 +8,7 @@ export function maker(lite, renderer) {
   return (n, sr, o = {}) => { const key = n + (sr ? 1 : 0) + JSON.stringify(o); if (cache.has(key)) return cache.get(key); const p = tl.loadAsync('./' + (n.includes('/') ? n : (lite ? 'tex/lite/' : 'tex/') + n) + '.webp').then(t => { t.flipY = !!o.flip; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = an; if (sr) t.colorSpace = THREE.SRGBColorSpace; if (o.uv1) t.channel = 1; t.needsUpdate = true; return t; }); cache.set(key, p); return p; };
 }
 // 손전등 빛에도 구석 그늘이 남게 한다
-const occ = (s, k) => { if (!s.fragmentShader.includes('aoMap')) return; s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef USE_AOMAP\n diffuseColor.rgb*=mix(1.,texture2D(aoMap,vAoMapUv).r,${k.toFixed(2)});\n#endif`); };
+export const occ = (s, k) => { if (!s.fragmentShader.includes('aoMap')) return; s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n#ifdef USE_AOMAP\n diffuseColor.rgb*=mix(1.,texture2D(aoMap,vAoMapUv).r,${k.toFixed(2)});\n#endif`); };
 const mipA = s => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', `{vec2 q=vMapUv*vec2(textureSize(map,0));vec2 dx=dFdx(q),dy=dFdy(q);diffuseColor.a*=1.+.28*max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));}\n#include <alphatest_fragment>`); };
 const BOXUV = `vec3 Ng=normalize(vWn),an=abs(Ng),T,B;vec2 q;if(an.x>.62){q=vec2(vWp.z,-vWp.y);T=vec3(0,0,1);B=vec3(0,1,0);}else if(an.z>.62){q=vec2(vWp.x,-vWp.y);T=vec3(1,0,0);B=vec3(0,1,0);}else{q=vWp.xz;T=vec3(1,0,0);B=vec3(0,0,-1);}`;
 const world = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;varying vec3 vWn;').replace('#include <project_vertex>', '#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;vWn=mat3(modelMatrix)*objectNormal;'); };
@@ -56,7 +56,7 @@ function ground(t) {
       .replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=eR;').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(eN,0.)).xyz);');
   }; return m;
 }
-async function glb(url, cb) { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const g = (await l.loadAsync(url)).scene; const out = []; g.traverse(o => o.isMesh && out.push(o)); g.updateMatrixWorld(true); for (const o of out) cb(o, (o.name || o.parent.name).replace(/_\d+.*$/, '')); return g; }
+export async function glb(url, cb) { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const g = (await l.loadAsync(url)).scene; const out = []; g.traverse(o => o.isMesh && out.push(o)); g.updateMatrixWorld(true); for (const o of out) cb(o, (o.name || o.parent.name).replace(/_\d+.*$/, '')); return g; }
 export async function loadSchool({ lite, renderer }) {
   const T = maker(lite, renderer), P = async n => { const [map, normalMap, roughnessMap] = await Promise.all([T(n + '_c', 1), T(n + '_n'), T(n + '_r')]); return { map, normalMap, roughnessMap }; };
   const [ao, lm, fl, tr, wa, ce, me, gl, pa, de, ni, pk, pn] = await Promise.all([T('models/school/ao', 0, { uv1: 1, clamp: 1, full: 1 }), T('models/school/moon', 1, { uv1: 1, clamp: 1, full: 1 }), P('floor'), P('trim'), P('wall'), P('ceil'), P('metal'), P('glass'), P('paper'), T('debris_c', 1, { clamp: 1 }), T('night_c', 1), T('plank_c', 1), T('plank_n')]);

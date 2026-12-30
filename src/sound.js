@@ -26,6 +26,12 @@ export class Sound {
     if (pos) { const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = roll; p.maxDistance = 60; if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.setPosition(pos.x, pos.y, pos.z); g.connect(p).connect(this.fx); s.onended = () => p.disconnect(); this.lastPan = p; } else g.connect(this.fx);
     s.start(c.currentTime + delay); return s;
   }
+  // 자리에서 이어 나는 소리 (물, 라디오 잡음, 형광등)
+  emit(id, n, pos, vol, ref = 1.2) {
+    this.em ||= {}; let E = this.em[id]; if (!vol) { if (E?.g) { const { s, g, p } = E; g.gain.setTargetAtTime(0, this.ctx.currentTime, .08); setTimeout(() => { try { s.stop(); } catch { } p.disconnect(); }, 500); } delete this.em[id]; return; } if (!this.ready) return;
+    if (!E) { E = this.em[id] = {}; this.q.then(() => this.get(n)).then(b => { if (this.em[id] !== E) return; const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), p = c.createPanner(); s.buffer = b; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + this.meta[n].len; g.gain.value = 0; p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.4; s.connect(g).connect(p).connect(this.fx); s.start(0, .15 + Math.random() * this.meta[n].len * .5); Object.assign(E, { s, g, p }); this.emit(id, n, pos, vol, ref); }).catch(() => { if (this.em[id] === E) delete this.em[id]; }); return; }
+    if (E.g) { const t = this.ctx.currentTime; E.g.gain.setTargetAtTime(vol, t, .12); const p = E.p; if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.setPosition(pos.x, pos.y, pos.z); }
+  }
   listen(cam) { if (!this.ctx) return; const l = this.ctx.listener, e = cam.matrixWorld.elements, f = [-e[8], -e[9], -e[10]], u = [e[4], e[5], e[6]], p = [e[12], e[13], e[14]]; if (l.positionX) { const t = this.ctx.currentTime, s = (a, v) => a.setTargetAtTime(v, t, .02); s(l.positionX, p[0]); s(l.positionY, p[1]); s(l.positionZ, p[2]); s(l.forwardX, f[0]); s(l.forwardY, f[1]); s(l.forwardZ, f[2]); s(l.upX, u[0]); s(l.upY, u[1]); s(l.upZ, u[2]); } else { l.setPosition(...p); l.setOrientation(...f, ...u); } }
 }
 const MUS_SET = new Set(Object.values(MUS));

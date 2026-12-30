@@ -91,4 +91,21 @@ if __name__=='__main__':
     one('gh_hum',W+'hum/hum_1.mp3',-21,'귀신','콧노래',[fs('hum',0)],wet=.4,b=.8,cut=110)
     # ── 깜짝
     one('sting1',F+'bk_stinger_1.mp3',-13,'깜짝','깜짝 1 (피아노 줄)',[ff('bk_stinger_1.mp3')],b=.8,cut=40); one('sting2',F+'bk_horror_sting_2.mp3',-13,'깜짝','깜짝 2 (낮은 쾅)',[ff('bk_horror_sting_2.mp3')],a=7.2,b=.6,cut=40); one('sting3',W+'piano_creepy/piano_creepy_3.mp3',-13,'깜짝','깜짝 3 (피아노 줄 긁기)',[fs('piano_creepy',2)],b=.8,cut=40)
+    # ── 게임에서 더 쓰는 것
+    save('static',loopx(hp(load(F+'bk_radio_static_1.mp3'),150)[int(.3*SR):],.25),-24,'물건','라디오 잡음',[ff('bk_radio_static_1.mp3')],True)
+    x=hp(load(W+'water_drip/water_drip_2.mp3'),100); save('water',loopx(x[:int(20*SR)],.5),-23,'건물','떨어지는 수돗물',[fs('water_drip',1)],True); x=hp(load(W+'light_buzz/light_buzz_1.mp3'),80); save('buzz',loopx(x[:int(12*SR)],1.),-30,'건물','형광등 우는 소리',[fs('light_buzz',0)],True)
+    one('match',F+'ss_match.mp3',-22,'물건','성냥 긋는 소리',[ff('ss_match.mp3')],b=.3); one('camon',F+'bk_camcorder_1.mp3',-23,'물건','캠코더 단추',[ff('bk_camcorder_1.mp3')])
+    for i in(1,2,3): one(f'ring{i}',W+f'bell/bell_{i}.mp3',-19,'물건',f'방울 {i}',[fs('bell',i-1)],d=2.5,wet=.2,b=.4)
+    for i in(1,2): one(f'breaker{i}',W+f'lever/lever_{i}.mp3',-17,'건물',f'배전반 {i}',[fs('lever',i-1)],wet=.25)
+    one('powerdown',W+'power_down/power_down_3.mp3',-19,'건물','전기가 나감',[fs('power_down',2)],d=3.5,wet=.2,b=.8)
+    one('slide1',W+'chair_scrape/chair_scrape_2.mp3',-23,'건물','의자 끌리는 소리 1',[fs('chair_scrape',1)],d=2.5,wet=.35); one('slide2',W+'chair_scrape/chair_scrape_4.mp3',-23,'건물','의자 끌리는 소리 2',[fs('chair_scrape',3)],d=2.5,wet=.35)
+    one('locker',W+'wardrobe/wardrobe_3.mp3',-20,'건물','사물함 문',[fs('wardrobe',2)],wet=.12); one('pickup1',W+'pickup/pickup_1.mp3',-24,'물건','집어 드는 소리 1',[fs('pickup',0)]); one('pickup2',W+'pickup/pickup_3.mp3',-24,'물건','집어 드는 소리 2',[fs('pickup',2)])
+    one('fall1',W+'object_fall/object_fall_1.mp3',-18,'건물','물건 떨어지는 소리 1',[fs('object_fall',0)],d=2.2,wet=.25); one('fall2',W+'object_fall/object_fall_2.mp3',-18,'건물','물건 떨어지는 소리 2',[fs('object_fall',1)],d=2.2,wet=.25); one('fall3',W+'object_fall/object_fall_4.mp3',-18,'건물','물건 떨어지는 소리 3',[fs('object_fall',3)],d=2.2,wet=.25)
+    one('window',W+'glass_tap/glass_tap_1.mp3',-20,'건물','유리창 치는 소리',[fs('glass_tap',0)],wet=.2)
+    x=hp(load(F+'ad_step_03.mp3'),60); e=env(x,12); k=[]; i=0; th=np.percentile(e,97)*.45
+    while i<len(x):
+        if e[i]>th: k.append(i); i+=int(.32*SR)
+        else: i+=64
+    k=sorted(k,key=lambda i:-e[i:i+int(.1*SR)].max())[:5]
+    for n_,i in enumerate(k): save(f'gh_step{n_+1}',trim(room(fade(trim(x[max(0,i-300):i+int(.30*SR)],-38),.003,.08),.25),-46),-18,'귀신',f'맨발 발소리 {n_+1}',[ff('ad_step_03.mp3')])
     json.dump(META,open(OUT+'sounds.json','w'),ensure_ascii=False,indent=0)

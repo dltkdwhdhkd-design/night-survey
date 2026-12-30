@@ -1,1 +1,17 @@
-<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>야간조사반</title><meta http-equiv="refresh" content="0;url=school.html"><body style="background:#000;color:#aaa;font-family:sans-serif"><a style="color:#ccc" href="school.html">폐교 둘러보기</a></body></html>
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>야간조사반</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0e"><link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><canvas id="c"></canvas>
+<div id="vig"></div><div id="names"></div><div id="cam-f" hidden><span id="cam-t"></span><i></i></div>
+<div id="hud" hidden>
+  <div id="top"><div id="clock"></div><div id="place"></div><div id="goal"></div></div>
+  <div id="tr"><button id="b-note">수첩</button><button id="b-set" aria-label="설정">설정</button></div>
+  <div id="dot"></div><div id="tip" hidden></div><div id="read" hidden></div><div id="caps" aria-live="polite"></div>
+  <div id="slots"></div><div id="stick"><div id="nub"></div></div>
+  <div id="pad"><button id="b-run">달리기</button><button id="b-torch">손전등</button><button id="b-throw">던지기</button><button id="b-put">놓기</button><button id="b-use">쓰기</button><button id="b-act" class="main">잡기</button></div>
+</div>
+<div id="toast" role="status"></div><div id="panel" hidden></div><div id="modal" hidden></div><div id="black"></div>
+<div id="title"><div id="tbox"></div></div><div id="load" hidden><span></span></div>
+<script type="module" src="./src/main.js"></script></body></html>

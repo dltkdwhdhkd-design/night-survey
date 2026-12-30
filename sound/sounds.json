@@ -1216,5 +1216,355 @@
 "CC0"
 ]
 ]
+},
+"static": {
+"g": "물건",
+"t": "라디오 잡음",
+"len": 9.45,
+"loop": true,
+"src": [
+[
+"Static.wav",
+"Jace",
+"https://freesound.org/people/Jace/sounds/17804",
+"CC0"
+]
+]
+},
+"water": {
+"g": "건물",
+"t": "떨어지는 수돗물",
+"len": 17.6594558,
+"loop": true,
+"src": [
+[
+"dripping tapwater",
+"STERREDEVRESSE",
+"https://freesound.org/s/513955/",
+"CC0"
+]
+]
+},
+"buzz": {
+"g": "건물",
+"t": "형광등 우는 소리",
+"len": 1.9953968,
+"loop": true,
+"src": [
+[
+"Eletronic Static Buzz, Microwave Buzz, backrooms lv1 buzz",
+"AKkingStudio",
+"https://freesound.org/s/683810/",
+"CC0"
+]
+]
+},
+"match": {
+"g": "물건",
+"t": "성냥 긋는 소리",
+"len": 1.33,
+"loop": false,
+"src": [
+[
+"R16-13-Match Being Struck and Lit.wav",
+"craigsmith",
+"https://freesound.org/people/craigsmith/sounds/481838",
+"CC0"
+]
+]
+},
+"camon": {
+"g": "물건",
+"t": "캠코더 단추",
+"len": 0.8188889,
+"loop": false,
+"src": [
+[
+"Tape machine button press metal",
+"hanneswannerberger",
+"https://freesound.org/people/hanneswannerberger/sounds/275631",
+"CC0"
+]
+]
+},
+"ring1": {
+"g": "물건",
+"t": "방울 1",
+"len": 1.0405442,
+"loop": false,
+"src": [
+[
+"Small Bell #2",
+"steffcaffrey",
+"https://freesound.org/s/452379/",
+"CC0"
+]
+]
+},
+"ring2": {
+"g": "물건",
+"t": "방울 2",
+"len": 2.7181633,
+"loop": false,
+"src": [
+[
+"Bell ringing & dropping.wav",
+"Techienanna",
+"https://freesound.org/s/396551/",
+"CC0"
+]
+]
+},
+"ring3": {
+"g": "물건",
+"t": "방울 3",
+"len": 1.1347846,
+"loop": false,
+"src": [
+[
+"Bell Ring",
+"Dalesome",
+"https://freesound.org/s/352927/",
+"CC0"
+]
+]
+},
+"breaker1": {
+"g": "건물",
+"t": "배전반 1",
+"len": 0.5113379,
+"loop": false,
+"src": [
+[
+"Circuit Breaker 3 DP.wav",
+"sribubba",
+"https://freesound.org/s/130154/",
+"CC0"
+]
+]
+},
+"breaker2": {
+"g": "건물",
+"t": "배전반 2",
+"len": 0.75,
+"loop": false,
+"src": [
+[
+"Circuit Breaker 2 DP.wav",
+"sribubba",
+"https://freesound.org/s/130153/",
+"CC0"
+]
+]
+},
+"powerdown": {
+"g": "건물",
+"t": "전기가 나감",
+"len": 3.543356,
+"loop": false,
+"src": [
+[
+"Cutting Power",
+"swag1773",
+"https://freesound.org/s/636578/",
+"CC0"
+]
+]
+},
+"slide1": {
+"g": "건물",
+"t": "의자 끌리는 소리 1",
+"len": 1.1951247,
+"loop": false,
+"src": [
+[
+"Chair Movement 02.wav",
+"LilMati",
+"https://freesound.org/s/364988/",
+"CC0"
+]
+]
+},
+"slide2": {
+"g": "건물",
+"t": "의자 끌리는 소리 2",
+"len": 1.7054195,
+"loop": false,
+"src": [
+[
+"Pushing chair.wav",
+"santiagogra",
+"https://freesound.org/s/532983/",
+"CC0"
+]
+]
+},
+"locker": {
+"g": "건물",
+"t": "사물함 문",
+"len": 1.3137188,
+"loop": false,
+"src": [
+[
+"Closing Cabinet",
+"FaKexxChaos",
+"https://freesound.org/s/700419/",
+"CC0"
+]
+]
+},
+"pickup1": {
+"g": "물건",
+"t": "집어 드는 소리 1",
+"len": 0.3499546,
+"loop": false,
+"src": [
+[
+"Picking Up A Small Item",
+"qubodup",
+"https://freesound.org/s/822565/",
+"CC0"
+]
+]
+},
+"pickup2": {
+"g": "물건",
+"t": "집어 드는 소리 2",
+"len": 0.2969161,
+"loop": false,
+"src": [
+[
+"Item wag",
+"Guinamun",
+"https://freesound.org/s/690623/",
+"CC0"
+]
+]
+},
+"fall1": {
+"g": "건물",
+"t": "물건 떨어지는 소리 1",
+"len": 0.6961451,
+"loop": false,
+"src": [
+[
+"Books Dropping",
+"deleted_user_3280201",
+"https://freesound.org/s/178611/",
+"CC0"
+]
+]
+},
+"fall2": {
+"g": "건물",
+"t": "물건 떨어지는 소리 2",
+"len": 0.5877324,
+"loop": false,
+"src": [
+[
+"briefcaseDroppingFloor.wav",
+"bertiehs",
+"https://freesound.org/s/271241/",
+"CC0"
+]
+]
+},
+"fall3": {
+"g": "건물",
+"t": "물건 떨어지는 소리 3",
+"len": 1.440839,
+"loop": false,
+"src": [
+[
+"book_dropping_on_head.wav",
+"The_Legend_of_xD",
+"https://freesound.org/s/639776/",
+"CC0"
+]
+]
+},
+"window": {
+"g": "건물",
+"t": "유리창 치는 소리",
+"len": 1.0615873,
+"loop": false,
+"src": [
+[
+"hit - glass - window 01.wav",
+"Anthousai",
+"https://freesound.org/s/406261/",
+"CC0"
+]
+]
+},
+"gh_step1": {
+"g": "귀신",
+"t": "맨발 발소리 1",
+"len": 0.3841723,
+"loop": false,
+"src": [
+[
+"Footsteps, barefoot on wet tile.wav",
+"SpliceSound",
+"https://freesound.org/people/SpliceSound/sounds/338106",
+"CC0"
+]
+]
+},
+"gh_step2": {
+"g": "귀신",
+"t": "맨발 발소리 2",
+"len": 0.3961905,
+"loop": false,
+"src": [
+[
+"Footsteps, barefoot on wet tile.wav",
+"SpliceSound",
+"https://freesound.org/people/SpliceSound/sounds/338106",
+"CC0"
+]
+]
+},
+"gh_step3": {
+"g": "귀신",
+"t": "맨발 발소리 3",
+"len": 0.4014512,
+"loop": false,
+"src": [
+[
+"Footsteps, barefoot on wet tile.wav",
+"SpliceSound",
+"https://freesound.org/people/SpliceSound/sounds/338106",
+"CC0"
+]
+]
+},
+"gh_step4": {
+"g": "귀신",
+"t": "맨발 발소리 4",
+"len": 0.4042177,
+"loop": false,
+"src": [
+[
+"Footsteps, barefoot on wet tile.wav",
+"SpliceSound",
+"https://freesound.org/people/SpliceSound/sounds/338106",
+"CC0"
+]
+]
+},
+"gh_step5": {
+"g": "귀신",
+"t": "맨발 발소리 5",
+"len": 0.4089342,
+"loop": false,
+"src": [
+[
+"Footsteps, barefoot on wet tile.wav",
+"SpliceSound",
+"https://freesound.org/people/SpliceSound/sounds/338106",
+"CC0"
+]
+]
 }
 }
