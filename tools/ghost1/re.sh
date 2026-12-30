@@ -1,0 +1,1 @@
+cd /home/claude/gh; python3 parts.py >/tmp/p.log 2>&1 || tail -3 /tmp/p.log; LITE=1 python3 parts.py >/tmp/p2.log 2>&1; python3 ao.py >/dev/null 2>&1; LITE=1 python3 ao.py >/dev/null 2>&1; python3 parts.py >/dev/null 2>&1; python3 tex.py 1 2>&1 | grep -E "Error"; bash all.sh lite 2>&1 | grep -E "tris|rror"

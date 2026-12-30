@@ -26,9 +26,10 @@ export async function loadGhost(base, { lite = false, renderer } = {}) {
     skin_head: skin(hc, hn, hr, .85), skin_limb: skin(lc, ln, lr, 1.0), skin_body: skin(bc, bn, br, 1.0),
     flesh: P({ map: flc, roughness: .28, clearcoat: .6, clearcoatRoughness: .2, side: THREE.DoubleSide }), teeth: P({ map: tc, roughness: .3, clearcoat: .5, clearcoatRoughness: .2 }),
     eye: P({ map: ec, roughness: .12, clearcoat: 1, clearcoatRoughness: .04, emissive: 0xffffff, emissiveMap: ec, emissiveIntensity: .015 }), nail: P({ map: nac, roughness: .42, side: THREE.DoubleSide }),
+    wet: P({ color: 0x6a4a45, vertexColors: false, roughness: .10, clearcoat: 1, clearcoatRoughness: .05, specularIntensity: 1 }), lash: new THREE.MeshBasicMaterial({ color: 0x030202, side: THREE.DoubleSide }),
     cloth: new THREE.MeshStandardMaterial({ map: cc, normalMap: cn, normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .93, side: THREE.DoubleSide }),
     fringe: new THREE.MeshStandardMaterial({ map: fc, vertexColors: true, roughness: .95, side: THREE.DoubleSide, alphaTest: .35, alphaToCoverage: !lite }), hairA: hair, hairB: hair };
-  for (const k in M) if (k !== 'nail') { if (k === 'cloth' || k === 'fringe') M[k].color.setRGB(.47, .49, .53); else M[k].color.setScalar(k.startsWith('skin') ? 1.0 : k.startsWith('hair') ? .55 : 1.3); }
+  for (const k in M) if (!['nail', 'wet', 'lash'].includes(k)) { if (k === 'cloth' || k === 'fringe') M[k].color.setRGB(.47, .49, .53); else M[k].color.setScalar(k.startsWith('skin') ? 1.0 : k.startsWith('hair') ? .55 : 1.3); }
   if (lite) g.scene.traverse(o => { if (o.name === 'hairB') o.visible = false; });
   return new Ghost(g.scene, rig, M);
 }
@@ -90,8 +91,8 @@ export class Ghost {
     // 눈동자 : 늘 보는 사람을 향한다
     const ey = clamp((yaw - 0) * (1 - L) * .5, -.45, .45), ex = clamp(-.45 * (1 - L), -.5, .5); this.eyeQ.slerp(eul(ex + noise(t * 3, 9) * .03, ey + (Math.floor(t * 1.3) % 5 === 0 ? .10 : 0), 0), .35); for (const s of ['eye.L', 'eye.R']) b(s).quaternion.copy(this.eyeQ);
     // 턱과 표정
-    const op = sc * ss(.02, .30, this.mt); const jt = op * .98 + ch * (.34 + .12 * noise(t * 9, 3)) + wk * .10 + st * .05 + id * .035 + Math.max(0, noise(t * 21, 4)) * .03; this.jaw += (jt - this.jaw) * (1 - Math.exp(-22 * dt)); b('jaw').quaternion.setFromAxisAngle(X, this.jaw); const m = this.morph; m.scream = op * 1.0 + ch * .5; m.grin = st * ss(1.2, 4.5, this.mt) * .95; m.shut = (id * .10); if (sc > .05) b('tongue01') && b('tongue01').quaternion.setFromAxisAngle(X, -.25 * op);
-    for (const n of ['skin_head', 'flesh']) { const me = this.meshes[n]; if (me && me.morphTargetInfluences) { me.morphTargetInfluences[0] = m.scream; me.morphTargetInfluences[1] = m.grin; me.morphTargetInfluences[2] = m.shut; } }
+    const op = sc * ss(.02, .30, this.mt); const jt = op * .98 + ch * (.34 + .12 * noise(t * 9, 3)) + wk * .10 + st * .05 + id * .035 + Math.max(0, noise(t * 21, 4)) * .03; this.jaw += (jt - this.jaw) * (1 - Math.exp(-22 * dt)); b('jaw').quaternion.setFromAxisAngle(X, this.jaw); const m = this.morph; m.scream = op * 1.0 + ch * .5; m.grin = st * ss(1.2, 4.5, this.mt) * .58; m.shut = (id * .10); if (sc > .05) b('tongue01') && b('tongue01').quaternion.setFromAxisAngle(X, -.25 * op);
+    for (const n of ['skin_head', 'flesh', 'wet', 'lash']) { const me = this.meshes[n]; if (me && me.morphTargetInfluences) { me.morphTargetInfluences[0] = m.scream; me.morphTargetInfluences[1] = m.grin; me.morphTargetInfluences[2] = m.shut; } }
     // 팔
     for (const [s, sg] of [['L', 1], ['R', -1]]) {
       const ua = b('upperarm01.' + s), rA = this.rp('upperarm01.' + s), rE = this.rp('lowerarm01.' + s), rW = this.rp('wrist.' + s), up = rE.clone().sub(rA).normalize(), lo = rW.clone().sub(rE).normalize(), sw = sg * s1;

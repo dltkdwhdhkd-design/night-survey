@@ -8,5 +8,5 @@
 - `src/walk.js` : 둘러보기 화면
 - `models/ext/`, `models/school/` : 외관, 복도 모델과 구운 조명. `tex/` 질감, `tex/lite/` 태블릿용
 - `tools/env/` : 폐교를 만드는 스크립트
-- `tools/ghost1/` : 모델을 만드는 스크립트(Blender `bpy`, numpy)
+- `tools/ghost1/` : 모델을 만드는 스크립트(Blender `bpy`, numpy). `sculpt2.py` 가 얼굴·몸의 뼈, 힘줄, 주름을 깎는다
 - 인체 원형: MakeHuman 기본 메시와 형태 자료(CC0). three.js(MIT)

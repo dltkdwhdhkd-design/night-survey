@@ -337,23 +337,74 @@ def m_shut(U):
     for e in('left','right'): target(U,f'expression/units/asian/eye-{e}-closure',1.)
 mo=[morph(m_scream),morph(m_grin),morph(m_shut)]
 import os; LITE=bool(os.environ.get('LITE'))
-if LITE: S,F2,par=sp.identity(13380,format='csr'),[list(f) for f in F1],None
-else: S,F2,par=catmull(13380,F1)
-used=np.array(sorted({a for f in F2 for a in f})); rm=-np.ones(S.shape[0],int); rm[used]=np.arange(len(used)); S=S[used]; F2=[[int(rm[a]) for a in f] for f in F2]; U2=[np.array(t) for t in T1] if LITE else sub_uv(T1,par)
+S,F2,par=catmull(13380,F1)
+used=np.array(sorted({a for f in F2 for a in f})); rm=-np.ones(S.shape[0],int); rm[used]=np.arange(len(used)); S=S[used]; F2=[[int(rm[a]) for a in f] for f in F2]; U2=sub_uv(T1,par)
 BP=S@P; BW=S@extend(M[:13380]); U2=np.array(U2); fcen=np.array([BP[f].mean(0) for f in F2]); fu=U2.mean(1)
 hw=BW[:,[bi[n] for n in names if (lambda q:[q:=B[q]['parent'] for _ in range(12) if q and q!='head'] and q=='head')(n) or n=='head']].sum(1)
 mouth=(fu[:,0]>.755)&(fu[:,1]<.145)&(fcen[:,1]>8); ishead=np.array([hw[f].mean() for f in F2])>.35; ishead&=~mouth; limb=(fu[:,1]<.20)&(fu[:,0]<.78)&~ishead&~mouth
 zc_=HC[2]-.20; y0_=eyeY-1.75; y1_=eyeY+1.55
+# ── 정밀 조각 : 한 번 더 나눈 면에서 깎고, 얼굴은 그 촘촘한 면을 그대로 쓴다
+import sculpt2 as sk; import pickle as _pk, hashlib
+n1=len(BP); S3,F3,par3=catmull(n1,F2); PA=S3@BP; Bh={b['name']:dict(head=b['pos'],tail=b['tail']) for b in bones}
+_key='/tmp/sk_'+hashlib.md5(open('sculpt2.py','rb').read()+PA.tobytes()).hexdigest()+'.npy'
+DA=np.load(_key) if os.path.exists(_key) else sk.sculpt(PA,F3,eyeY,Bh); np.save(_key,DA)
+PB=PA+DA; W3=S3@BW; mo3=[S3@(S@m) for m in mo]; pf=np.array([i for i,_ in par3]); hf=ishead[pf]
+_ed={}                                                   # 촘촘한 얼굴과 성긴 목이 만나는 줄을 맞춘다
+for i,f in enumerate(F2):
+    for a,b in zip(f,f[1:]+f[:1]): _ed.setdefault((min(a,b),max(a,b)),set()).add(bool(ishead[i]))
+for j,(e,q) in enumerate(_ed.items()):
+    if len(q)==2:
+        for X in(PA,PB,W3,*mo3): X[n1+j]=(X[e[0]]+X[e[1]])/2
+_im=np.zeros(len(PB),bool); _im[np.unique(np.array(F3)[mouth[pf]])]=1; _im[np.unique(np.array(F3)[~mouth[pf]])]=0; _yy=PA[:,1]-eyeY; PB[:,2]-=_im*.075*sk.sst(-.705,-.64,_yy)*sk.sst(-.40,-.5,_yy)*(PA[:,2]>1.5)
+for _g in('gumU',): parts[_g]['P'][:,2]-=.045*sk.sst(-.70,-.62,parts[_g]['P'][:,1]-eyeY)
+NB=sk.vn(PB,F3); _A=sk.smoother(len(PB),F3); _l=(_A@PB-PB); _el=np.sqrt((np.linalg.norm(_l,axis=1)**2).mean()); cav=(_l*NB).sum(1); cav=.5*cav+.5*(_A@cav); cv2_=PB.copy()
+for _ in range(9): cv2_=_A@cv2_
+cavb=((cv2_-PB)*NB).sum(1)
+print('조각',abs(DA).max(),len(PB))
 def cyl(p):
     ph=np.arctan2(p[:,0],p[:,2]-zc_); t=ph/np.pi; return np.c_[.5+.5*t*(1.3-.3*t*t),(p[:,1]-y0_)/(y1_-y0_)]
-def sel(mask,name,mat_,uvf):
-    idx=np.where(mask)[0]; ff=[F2[i] for i in idx]; us=sorted({a for f in ff for a in f}); mp_={a:i for i,a in enumerate(us)}; ff=[[mp_[a] for a in f] for f in ff]
-    put(name,BP[us],uvf(idx,us,ff),ff,BW[us],mat_,morph=[(S@m)[us] for m in mo])
-def uv_head(idx,us,ff):
-    c=cyl(BP[us]); o=np.array([[c[a] for a in f] for f in ff]); u=o[...,0]; w=(u.max(1)-u.min(1))>.5; k=w[:,None]&(u<.5); u[k]+=1; o[...,0]=u; return o*[.98,1]+[.01,0]
-def uv_limb(idx,us,ff):
+def sel(mask,name,mat_,uvf,fine=False):
+    idx=np.where(mask[pf] if fine else mask)[0]; ff=[(F3 if fine else F2)[i] for i in idx]; us=sorted({a for f in ff for a in f}); mp_={a:i for i,a in enumerate(us)}; ff=[[mp_[a] for a in f] for f in ff]
+    put(name,PB[us],uvf(idx,us,ff,PA),ff,W3[us],mat_,N=NB[us],morph=[m[us] for m in mo3]); parts[name]['P0']=PA[us]; parts[name]['cav']=np.c_[cav[us],cavb[us]]
+def uv_head(idx,us,ff,PA):
+    c=cyl(PA[us]); o=np.array([[c[a] for a in f] for f in ff]); u=o[...,0]; w=(u.max(1)-u.min(1))>.5; k=w[:,None]&(u<.5); u[k]+=1; o[...,0]=u; return o*[.98,1]+[.01,0]
+def uv_limb(idx,us,ff,PA):
     o=U2[idx].copy(); c=fu[idx,0]; q=np.where(c<.197,0,np.where(c<.362,1,np.where(c<.565,2,3))); bx=np.array([[.02,.0],[.195,.0],[.36,.0],[.565,.0]]); o=(o-bx[q][:,None])*2.4; o[...,0]+=(q%2)[:,None]*.5; o[...,1]+=(q//2)[:,None]*.5; return o
-sel(ishead,'head','skin_head',uv_head); sel(limb,'limbs','skin_limb',uv_limb); sel(mouth,'mouthin','flesh',lambda i,u,f:U2[i]*3); sel(~(ishead|limb|mouth),'torso','skin_body',lambda i,u,f:U2[i])
+sel(ishead,'head','skin_head',uv_head,not LITE); sel(limb,'limbs','skin_limb',uv_limb); sel(mouth,'mouthin','flesh',lambda i,u,f,_:U2[i]*3); sel(~(ishead|limb|mouth),'torso','skin_body',lambda i,u,f,_:U2[i])
+# ── 눈꺼풀 가장자리의 젖은 살, 눈머리 살점, 속눈썹
+hp_=parts['head']['P']; hk_=np.where((hp_[:,2]>1.35)&(abs(hp_[:,1]-eyeY)<.35)&(abs(hp_[:,0])<.62))[0]; Hm=parts['head']; WP=[];WF=[];WW=[];WM=[[],[],[]]; LP=[];LF=[];LW=[];LM=[[],[],[]]
+tf_=np.array([[f[a] for a in q] for f in Hm['F'] if len(set(f)&set(hk_.tolist()))==4 for q in((0,1,2),(0,2,3))]); nz_=np.cross(hp_[tf_[:,1]]-hp_[tf_[:,0]],hp_[tf_[:,2]]-hp_[tf_[:,0]])[:,2]; tf_=tf_[nz_>1e-7]
+def skinz(xy):      # 정면에서 본 살갗의 가장 앞 z
+    o=np.full(len(xy),-9.); a,b,c=(hp_[tf_[:,k]] for k in range(3)); d=(b[:,0]-a[:,0])*(c[:,1]-a[:,1])-(c[:,0]-a[:,0])*(b[:,1]-a[:,1])
+    for i,(x,y) in enumerate(xy):
+        u=((x-a[:,0])*(c[:,1]-a[:,1])-(c[:,0]-a[:,0])*(y-a[:,1]))/d; v=((b[:,0]-a[:,0])*(y-a[:,1])-(x-a[:,0])*(b[:,1]-a[:,1]))/d; k=(u>=-.001)&(v>=-.001)&(u+v<=1.001)
+        if k.any(): o[i]=(a[k,2]*(1-u[k]-v[k])+b[k,2]*u[k]+c[k,2]*v[k]).max()
+    return o
+hkd=KD(hp_[hk_])
+def attach(Q,PP,FF,WWs,MM,ff):
+    b0=len(PP); PP+=list(Q); FF+=[[b0+a for a in f] for f in ff]; dd,ii=hkd.query(Q,k=4); w=1/(dd+.004)**2; w/=w.sum(1,keepdims=True); ii=hk_[ii]; ww=np.einsum('ij,ijk->ik',w,extend(Hm['W'])[ii]); WWs+=list(ww); [MM[q].extend(np.einsum('ij,ijk->ik',w,Hm['morph'][q][ii])) for q in range(3)]
+for s_ in 'LR':
+    ep=parts['eye'+s_]['P']; ec=(ep.min(0)+ep.max(0))/2; er=np.ptp(ep[:,0])/2; rim=[]; sg=1 if s_=='L' else -1
+    for a in np.linspace(0,2*np.pi,49)[:-1]:
+        t=np.linspace(.04,.98,95)*er; xy=ec[:2]+np.c_[np.cos(a)*t,np.sin(a)*t]; ze=ec[2]+np.sqrt(np.maximum(er*er-t*t,0)); k=np.where(skinz(xy)>ze-.002)[0]; j=k[0] if len(k) else len(t)-1; rim.append([*xy[j],ze[j]])
+    rim=np.array(rim); 
+    for _ in range(3): rim=(np.roll(rim,1,0)+2*rim+np.roll(rim,-1,0))/4
+    n=len(rim); tg=nrm(np.roll(rim,-1,0)-np.roll(rim,1,0)); no=nrm(rim-ec); bi_=np.cross(tg,no); m=7; Q=[]
+    for i in range(n):
+        low=rim[i,1]<ec[1]; r1=.0062 if low else .0045
+        for k in range(m): q=k/m*2*np.pi; Q.append(rim[i]+no[i]*np.cos(q)*r1*1.0+bi_[i]*np.sin(q)*r1*1.25)
+    ff=[[i*m+k,i*m+(k+1)%m,((i+1)%n)*m+(k+1)%m,((i+1)%n)*m+k] for i in range(n) for k in range(m)]; Q=np.array(Q)
+    if (vnorm(Q,ff)*(Q-np.repeat(rim,m,0))).sum()<0: ff=[f[::-1] for f in ff]
+    attach(Q,WP,WF,WW,WM,ff); inn=rim[np.argmin(rim[:,0]*sg)]
+    p_,u_,ff=grid(lambda u,v:inn+np.array([sg*.012,0,-.002])+np.array([np.cos(u*2*np.pi)*np.sin(v*np.pi)*.021,np.cos(v*np.pi)*.017,np.sin(u*2*np.pi)*np.sin(v*np.pi)*.013]),12,8)
+    if (vnorm(p_,ff)*(p_-p_.mean(0))).sum()<0: ff=[f[::-1] for f in ff]
+    attach(p_,WP,WF,WW,WM,ff); lr_=np.random.default_rng(3 if s_=='L' else 4)
+    for i in range(92):
+        k=lr_.integers(0,n); up_=rim[k,1]>ec[1]+.02; lo_=rim[k,1]<ec[1]-.05
+        if not(up_ or lo_) or (lo_ and lr_.random()<.72): continue
+        o=rim[k]+no[k]*.010+tg[k]*lr_.normal()*.012; u=1 if up_ else -1; L=(.078 if up_ else .034)*lr_.uniform(.45,1.1); out=np.array([(o[0]-ec[0])*1.6+lr_.normal()*.10,u*(.55 if up_ else .6),.85]); out=nrm(out); w=.0022; sd=nrm(np.cross(out,[0,0,1.]))
+        c=[o+out*L*t+np.array([0,u*(t*t*.45 if up_ else -.1*t*t)*L,0])*1. for t in(0,.4,.75,1.)]; Q=[]; [Q.extend([c[j]-sd*w*e,c[j]+sd*w*e]) for j,e in enumerate((1,.8,.45,.06))]; attach(np.array(Q),LP,LF,LW,LM,[[j*2,j*2+1,j*2+3,j*2+2] for j in range(3)])
+for nm,(a,b,c,d,mt_) in dict(wet=(WP,WF,WW,WM,'wet'),lash=(LP,LF,LW,LM,'lash')).items(): put(nm,a,np.zeros((len(a),2)),b,np.array(c),mt_,morph=[np.array(q) for q in d])
 for p in parts.values(): p['W']=extend(p['W'])
 import pickle; pickle.dump(dict(parts=parts,bones=bones,chains=chains,eye=eye,HC=HC,names=names),open('parts-lite.pkl' if LITE else 'parts.pkl','wb'))
 print('bones',len(bones),{c:sum(1 for x in chains if x['kind']==c) for c in('hair','skirt','sleeve','strip')}); print({k:(len(p['P']),len(p['F'])) for k,p in parts.items()}, 'tris',sum(sum(len(f)-2 for f in p['F']) for p in parts.values()))

@@ -18,7 +18,7 @@ def acc(a,ct,ty,tgt=34962,norm=False,mm=False):
     if norm: d['normalized']=True
     if mm: d['min']=[float(x) for x in a.min(0)];d['max']=[float(x) for x in a.max(0)]
     accs.append(d); return len(accs)-1
-groups={'skin_head':['head'],'skin_limb':['limbs'],'skin_body':['torso'],'flesh':['mouthin','gumU','gumL','tongue'],'cloth':[k for k in PT if PT[k]['mat']=='cloth'],'fringe':['fringe'],'hairA':['hairA'],'hairB':['hairB'],'teeth':['teeth'],'eye':['eyeL','eyeR'],'nail':['nails']}
+groups={'skin_head':['head'],'skin_limb':['limbs'],'skin_body':['torso'],'flesh':['mouthin','gumU','gumL','tongue'],'cloth':[k for k in PT if PT[k]['mat']=='cloth'],'fringe':['fringe'],'hairA':['hairA'],'hairB':['hairB'],'teeth':['teeth'],'eye':['eyeL','eyeR'],'nail':['nails'],'wet':['wet'],'lash':['lash']}
 meshes=[];nodes=[];mats=[];tot=0
 for gi,(g,ks) in enumerate(groups.items()):
     if g=='nail':    # 손톱도 받은 손등 그림에서 색을 가져온다
@@ -49,7 +49,7 @@ for gi,(g,ks) in enumerate(groups.items()):
         else: ix=np.arange(n);uv=UV;FF=F
         X['P'].append((P[ix]+[0,YO,0])*.1);X['N'].append(N[ix]);X['U'].append(np.c_[uv[:,0],(uv[:,1] if p['mat'] in('hair','fringe','teeth') else 1-uv[:,1])]);X['C'].append(C[ix]);X['J'].append(o[ix]);X['W'].append(wi[ix])
         if mo:
-            for q in range(3): X['m'][q].append(mo[q][ix]*.1); N2=vn(P+mo[q],F) if np.abs(mo[q]).max()>0 else N; X['mn'][q].append((N2-N)[ix] if np.abs(mo[q]).max()>0 else 0*N[ix])
+            for q in range(3): X['m'][q].append(mo[q][ix]*.1); N2=vn(P+mo[q],F)-vn(P,F) if np.abs(mo[q]).max()>0 else N; X['mn'][q].append(N2[ix] if np.abs(mo[q]).max()>0 else 0*N[ix])
         for f in FF:
             X['I'].append([f[0]+off,f[1]+off,f[2]+off]); 
             if len(f)>3: X['I'].append([f[0]+off,f[2]+off,f[3]+off])

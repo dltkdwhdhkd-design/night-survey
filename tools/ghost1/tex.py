@@ -3,7 +3,7 @@ from numba import njit,prange
 from scipy.spatial import cKDTree as KD
 from body import *
 import builtins
-D=pickle.load(open('parts.pkl','rb')); PT=D['parts']; rng=np.random.default_rng(5); nrm=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
+D=pickle.load(open('parts.pkl','rb')); PT=D['parts']; [p.__setitem__('P',p['P0']) for p in PT.values() if 'P0' in p]; rng=np.random.default_rng(5); nrm=lambda a:a/np.maximum(np.linalg.norm(a,axis=-1,keepdims=True),1e-9)
 @njit(cache=True)
 def _h(x,y,z,s): 
     n=(x*374761393+y*668265263+z*1274126177+s*982451653)&0xffffffff; n=((n^(n>>13))*1274126177)&0xffffffff; n=(n^(n>>16))&0xffffffff; return n/4294967295.
@@ -57,8 +57,8 @@ def vn(p):
 HC=D['HC']; eL,eR=D['eye']['L'],D['eye']['R']
 def maps(name,n,wrap=False,rad=None):
     p=PT[name]; F=np.array(p['F']); N=vn(p); z=np.linalg.norm(p['P'][:,[0,2]]-[0,HC[2]-.2],axis=1) if rad else np.zeros(len(N))
-    A=np.c_[p['P'],N,z].astype(np.float64); T=np.r_[F[:,[0,1,2]],F[:,[0,2,3]]]; U=np.r_[p['UV'][:,[0,1,2]],p['UV'][:,[0,2,3]]].copy(); U[...,1]=1-U[...,1]
-    O,M=raster(U,A[T],n,wrap); return O[...,:3],nrm(O[...,3:6]),M>0
+    cv_=p['cav']/np.percentile(abs(p['cav']),90,axis=0); A=np.c_[p['P'],N,cv_,z].astype(np.float64); T=np.r_[F[:,[0,1,2]],F[:,[0,2,3]]]; U=np.r_[p['UV'][:,[0,1,2]],p['UV'][:,[0,2,3]]].copy(); U[...,1]=1-U[...,1]
+    O,M=raster(U,A[T],n,wrap); return O[...,:3],nrm(O[...,3:6]),M>0,O[...,6:8]
 def finish(n,Pm,Nm,M,h,col,rough,name,strength=1.):
     # 높이 → 노멀 (실제 길이 기준 기울기)
     def fill(a):
@@ -126,17 +126,17 @@ def paint(P,N,col,h,views,parts):
     for nm,fl,sel in views: c,w,d=project(P,N,nm,fl,parts); w=w*sel; C+=c*w[:,None];S+=w;D_+=d*w
     ok=S>1e-4; C[ok]/=S[ok,None];D_[ok]/=S[ok]; a=sst(.002,.05,S); g=ok&(a>.9)
     lo=lambda x:x.mean(0); m0,s0=col[g].mean(0),col[g].std(0); m1,s1=C[g].mean(0),C[g].std(0); base=np.clip((col-m0)/s0*np.minimum(s1,s0)*.55+m1,.02,1)          # 그림이 닿지 않는 곳도 같은 색조로
-    print('  그림이 덮은 비율',round(float(a.mean()),2)); return base*(1-a[:,None])+C*a[:,None],h*(1-.72*a)+D_*.060*a,a,(m0,s0,m1,s1)
+    print('  그림이 덮은 비율',round(float(a.mean()),2)); return base*(1-a[:,None])+C*a[:,None],h*(1-.72*a)+D_*.022*a,a,(m0,s0,m1,s1)
 STAT={}
 def skin(name,n,wrap=False,rad=None):
-    Pm,Nm,M=maps(name,n,wrap,rad); P=Pm[M].astype(np.float64); Nn=Nm[M]; print(name,len(P),flush=True); L=len(P)
+    Pm,Nm,M,Cv=maps(name,n,wrap,rad); cva,cvb=Cv[M].T; P=Pm[M].astype(np.float64); Nn=Nm[M]; print(name,len(P),flush=True); L=len(P)
     big=fbm(P,1.3,4,1); mid=fbm(P,4.5,4,2); fine=fbm(P,16,4,3); mic=vnoise(P*62,4); mott=fbm(P+fbm(P,2,3,9)[:,None]*.6,2.6,4,5)
     col=np.tile(np.array([.625,.605,.545]),(L,1)); col=lerp(col,[.53,.535,.50],sst(.46,.70,big)); col=lerp(col,[.69,.675,.625],sst(.50,.72,mid)*.55)
     col=lerp(col,[.33,.27,.32],sst(.52,.70,mott)*.62); col=lerp(col,[.31,.32,.27],sst(.60,.78,fbm(P,3.1,4,21))*.34)       # 시반, 푸른 이끼빛
     col*=(1+(fine-.5)*.34+(mic-.5)*.10)[:,None]
-    ro=.56+.18*(fine-.5)-.10*sst(.45,.7,mid); h=(fine-.5)*.010+(mid-.5)*.020
-    v1=voro(P*np.array([30,30,30.]),40); pore=np.exp(-(v1[:,0]/.20)**2); h-=pore*.0045; col*=(1-.16*pore)[:,None]
-    v2=voro(P*13+fbm(P,9,2,60)[:,None]*1.0,50); wr=1-sst(0,.10,v2[:,1]-v2[:,0]); h-=wr*.0032                               # 잔주름 그물
+    ro=.60+.16*(fine-.5)-.10*sst(.45,.7,mid); h=(fine-.5)*.0030+(mid-.5)*.0065
+    v1=voro(P*np.array([30,30,30.]),40); pore=np.exp(-(v1[:,0]/.20)**2); h-=pore*.0036; col*=(1-.16*pore)[:,None]
+    v2=voro(P*13+fbm(P,9,2,60)[:,None]*1.0,50); wr=1-sst(0,.10,v2[:,1]-v2[:,0]); h-=wr*.0026                               # 잔주름 그물
     # 말라 갈라진 살
     face=lambda c,s:gd(P,c,s)
     dry=np.zeros(L)
@@ -154,7 +154,7 @@ def skin(name,n,wrap=False,rad=None):
         for e,s in((eL,1),(eR,-1)):
             r=np.linalg.norm((P-e)*[.88,1.12,.35],axis=1); an=np.arctan2(P[:,1]-e[1],(P[:,0]-e[0])*s); r2=r+.07*(fbm(P,7,3,30)-.5)
             col=lerp(col,[.20,.135,.155],(1-sst(.17,.42,r2))*.66); col=lerp(col,[.045,.018,.020],(1-sst(.15,.215,r2))*.90); ro-=(1-sst(.15,.26,r))*.32
-            rw=np.sin(an*23+fbm(P,6,3,33)*7)*sst(.18,.28,r)*(1-sst(.30,.62,r)); h+=rw*.0045; col*=(1-.12*np.clip(-rw,0,1))[:,None]
+            rw=np.sin(an*23+fbm(P,6,3,33)*7)*sst(.18,.28,r)*(1-sst(.30,.62,r)); h+=rw*.0016; col*=(1-.12*np.clip(-rw,0,1))[:,None]
             # 눈에서 흘러 마른 검은 자국
             for k in range(4):
                 x0=e[0]+rng.uniform(-.12,.13); ln=rng.choice([.28,.45,.8,1.5])*rng.uniform(.8,1.2); y=e[1]-.12-P[:,1]; xx=x0+.035*np.sin(P[:,1]*7+k*2)+.03*(vnoise(P*[0,9,0]+k*31,3)-.5); ww=rng.uniform(.007,.017)*(1-.5*np.clip(y/ln,0,1))
@@ -163,7 +163,7 @@ def skin(name,n,wrap=False,rad=None):
         lip=(1-sst(.15,.29,r)); col=lerp(col,[.16,.095,.12],lip*.80); lc=np.sin(P[:,0]*88+fbm(P,9,3,36)*5)*np.exp(-((P[:,1]-m[1])/.13)**2)*(abs(P[:,0])<.42); h+=lc*.0085*lip; col*=(1-.35*np.clip(-lc,0,1)*lip)[:,None]; ro-=lip*.12
         for k in range(6):
             x0=rng.uniform(-.30,.30); ln=rng.uniform(.2,1.1); y=m[1]-.07-P[:,1]; xx=x0+.03*np.sin(P[:,1]*6+k); ww=rng.uniform(.008,.019); dr=np.exp(-((P[:,0]-xx)/ww)**2)*sst(0,.05,y)*(1-sst(ln*.7,ln,y))*(P[:,2]>.85); col=lerp(col,[.028,.012,.012],dr*(.55+.4*fine)); ro-=dr*.26
-        fy=P[:,1]-(eL[1]+.62); fl=np.sin(P[:,1]*46+fbm(P*[1,.3,1],3,3,38)*6+np.cos(P[:,0]*3)*1.2)*np.exp(-(fy/.38)**2)*(P[:,2]>.9); h+=fl*.0028; col*=(1-.06*np.clip(-fl,0,1))[:,None]   # 이마 주름
+        pass
         q_=P-HC; ph=np.abs(np.arctan2(q_[:,0],q_[:,2])); ln_=np.interp(ph,[0,.35,.7,1.1,1.55,1.9,2.4,3.15],[.95,.90,.74,.30,.08,-.05,-.58,-.84])+(eL[1]+eR[1])/2; ear=(abs(P[:,0])>.70)&(P[:,1]<eL[1]+.15)&(P[:,2]>.35); sca=sst(-.10,.10,P[:,1]-ln_+(fine-.5)*.35)*(~ear); col=lerp(col,[.035,.030,.030],sca*.93); ro+=sca*.1
     if name=='limbs':
         tip=np.zeros(L)
@@ -175,14 +175,54 @@ def skin(name,n,wrap=False,rad=None):
         foot=~hand; mud=foot*sst(.38,.62,fbm(P,3.2,5,44)+.42*sst(-6.6,-8.15,P[:,1])-.10); col=lerp(col,[.085,.060,.040],mud*.90); h+=mud*(.012+.03*(fbm(P,22,3,45)-.5)); ro+=mud*.18-.3*mud*sst(.55,.7,mid); toe=foot*sst(1.2,1.9,P[:,2]); col=lerp(col,[.10,.07,.08],toe*.6)
     if name=='torso':
         mud=sst(.40,.66,fbm(P,2.4,5,44)+.35*sst(-4,-7,P[:,1])-.12)*(P[:,1]<0); col=lerp(col,[.10,.075,.05],mud*.75); ro+=mud*.12
-    if name=='head': col,h,cov,STAT['h']=paint(P,Nn,col,h,[('face_front',0,1.),('face_side',0,(P[:,0]<.25)*1.),('face_side',1,(P[:,0]>-.25)*1.)],['head','torso'])
+    if name=='head': col,h,cov,STAT['h']=paint(P,Nn,col,h,[('face_front',0,1.),('face_side',0,(P[:,0]<.25)*1.),('face_side',1,(P[:,0]>-.25)*1.)],['head','torso']); k_=(1-cov)*np.maximum(sst(eL[1]+.75,eL[1]+1.0,P[:,1]),sst(.55,.30,P[:,2])*sst(eL[1]-.9,eL[1]-.6,P[:,1])); col=lerp(col,np.array([.265,.225,.230])*(.72+.56*mott)[:,None],k_)
     if name=='limbs':
         hd=(P[:,1]>-1)*1.; col2,h2,cov,STAT['l']=paint(P,Nn,col,h,[('hand_back',0,hd*(P[:,0]>0)),('hand_palm',0,hd*(P[:,0]>0)),('hand_back',1,hd*(P[:,0]<0)),('hand_palm',1,hd*(P[:,0]<0))],['limbs','torso']); m0,s0,m1,s1=STAT['l']; m0h,s0h,m1h,s1h=STAT['h']; ft=np.clip((col-m0)/s0*s0*.8+m1h*.93,.02,1); mudk=np.clip((.34-col.mean(1))/.2,0,1)[:,None]; ft=ft*(1-mudk)+col*mudk; k=hd[:,None]; col=col2*k+ft*(1-k); h=h2*hd+h*(1-hd)
     if name=='torso':
         m0h,s0h,m1h,s1h=STAT['h']; c1,h1,cov,_=paint(P,Nn,col,h,[('face_front',0,(P[:,1]>8.6)*1.),('face_side',0,((P[:,0]<.25)&(P[:,1]>8.6))*1.),('face_side',1,((P[:,0]>-.25)&(P[:,1]>8.6))*1.),('hand_back',0,(P[:,0]>3)*1.),('hand_palm',0,(P[:,0]>3)*1.),('hand_back',1,(P[:,0]<-3)*1.),('hand_palm',1,(P[:,0]<-3)*1.)],['head','torso','limbs']); base=np.clip((col-m0h)*.8+m1h*.95,.02,1); mudk=np.clip((.32-col.mean(1))/.2,0,1)[:,None]; base=base*(1-mudk)+col*mudk; k=(cov*sst(8.55,9.1,np.where(P[:,1]>7,P[:,1],99)))[:,None]; col=base*(1-k)+c1*k; h=h*(1-k[:,0]*.7)+h1*k[:,0]*.7
+    # 잔주름 : 큰 주름과 나란히 흐르는 가는 금 수백 줄
+    fl=FL[name] if name in FL else None
+    if fl is not None:
+        d,sd,at,ok=fl.q(P,.035); e,dp,w=at[:,0],at[:,1],at[:,2]; pr=ok*e*np.exp(-np.abs(d/w)**1.5); h+=-dp*pr+ok*e*dp*.45*np.exp(-((d/w-1.8)/.8)**2); col*=(1-.30*pr*sst(0,.006,dp))[:,None]; ro+=.06*pr
+    # 패인 곳은 어둡고 붉게, 뼈가 받치는 곳은 희고 마르게
+    dk=sst(.25,1.9,cva*.75+cvb*.25); dk2=sst(.3,2.2,cvb); hi=sst(.3,1.9,-cva*.6-cvb*.4); col=col*(1-dk[:,None]*np.array([.46,.56,.50]))*(1-dk2[:,None]*np.array([.20,.27,.22])); col=col*(1+.16*hi[:,None]*np.array([1,.98,.92])); ro+=.05*dk-.06*hi
     # 물기 : 젖어 번들거리는 얼룩
     wet=sst(.50,.60,fbm(P,3.6,4,66)); ro-=wet*.17; col*=(1-.10*wet)[:,None]
     H=np.zeros(M.shape,np.float32);H[M]=h; C=np.zeros((*M.shape,3),np.float32);C[M]=col; Rg=np.full(M.shape,.6,np.float32);Rg[M]=ro; finish(n,Pm,Nm,M,H,C,Rg,name)
+import sculpt2 as sk
+FL={}
+def fine_lines():
+    r=np.random.default_rng(77); E=(eL[1]+eR[1])/2; hp=PT['head']; S=sk.Surf(hp['P'],vn(hp)); L=sk.Lines()
+    def add(xy,dp,w): 
+        if np.linalg.norm(np.diff(np.array(xy),axis=0),axis=1).sum()<.03: return
+        c,n=S.front(sk.cr(np.array(xy,float)+[0,E])); L.add(c,n,dp*r.uniform(.6,1.3),w,taper=.6)
+    for s in(1,-1):
+        ex=.316
+        for k in range(70):            # 눈가 : 눈을 따라 도는 주름
+            rr=r.uniform(.20,.42); a0=r.uniform(-3.4,.9); a=np.linspace(a0,a0+r.uniform(.35,1.1),6); add(np.c_[s*(ex+np.cos(a)*rr*1.12+r.normal()*.004),np.sin(a)*rr*.86-.01],.0042,.0062)
+        for k in range(26):            # 눈꼬리에서 퍼지는 금
+            a=r.uniform(-.75,.55); r0=r.uniform(.22,.30); q=np.linspace(r0,r0+r.uniform(.08,.22),5); add(np.c_[s*(ex+np.cos(a)*q*1.1),np.sin(a)*q*.8-.01+r.normal()*.003],.005,.0058)
+        for k in range(46):            # 볼 : 아래로 처지는 금
+            x0=r.uniform(.20,.62); y0=r.uniform(-.75,-.28); q=np.linspace(0,r.uniform(.10,.30),6); add(np.c_[s*(x0-.22*q+.010*np.sin(q*20+k)),y0-q],.0038,.0060)
+        for k in range(16): x0=r.uniform(.03,.10); y0=r.uniform(-.20,.05); q=np.linspace(0,1,5); add(np.c_[s*(x0+q*.05),y0+q*.05],.0036,.0055)      # 콧등 찡그림
+    for k in range(26): y0=r.uniform(.33,.98); x0=r.uniform(-.55,.45); q=np.linspace(0,r.uniform(.12,.40),7); X=x0+q; add(np.c_[X,y0+.055*np.exp(-((abs(X)-.22)/.13)**2)-.10*np.abs(X)**1.5+.006*np.sin(X*25+k)],.0038,.0066)    # 이마
+    for k in range(46): x0=r.uniform(-.235,.235); u=r.random()<.55; y0=(-.655 if u else -.745)-.25*x0*x0*(1 if u else -1); q=np.linspace(0,r.uniform(.05,.10),5); add(np.c_[x0*(1+q*(1.2 if u else .6)),(-.695+q) if u and r.random()<.5 else y0-q*(1 if not u else -.9)],.0075,.0062)     # 입술 세로 금
+    for k in range(30): x0=r.uniform(-.17,.17); y0=r.uniform(-1.04,-.90); q=np.linspace(-.5,.5,5); add(np.c_[x0+q*.09,y0+.02*np.cos(q*3)+r.normal(size=5)*.004],.0040,.0070)
+    for k in range(80):              # 목 : 가로로 도는 금
+        y0=r.uniform(-1.95,-1.12); x0=r.uniform(-.45,.35); q=np.linspace(0,r.uniform(.12,.42),7); add(np.c_[x0+q,y0+.02*np.sin(q*9+k)+.10*(x0+q)**2],.0042,.0066)
+    FL['head']=FL['torso']=L
+    lp=PT['limbs']; S2=sk.Surf(lp['P'],vn(lp)); L2=sk.Lines()
+    for sd in 'LR':
+        w=Bn[f'wrist.{sd}']['pos']; kn=[Bn[f'finger{f}-1.{sd}']['pos'] for f in range(1,6)]; up=nrm(np.cross(nrm(kn[2]-w),kn[4]-kn[1])); up=up if up[1]>0 else -up
+        for f in range(1,6):
+            j=[Bn[f'finger{f}-{q}.{sd}']['pos'] for q in(1,2,3)]+[Bn[f'finger{f}-3.{sd}']['tail']]
+            for q in range(3):
+                a,b=j[q],j[q+1]; fa=nrm(b-a); fu=nrm(up-fa*(up@fa)); sv=np.cross(fa,fu)
+                for k in range(26): t_=r.random() if k>12 else abs(r.normal())*.10*r.choice([-1,1]); th=r.uniform(-1.5,.7); g_=np.linspace(th,th+r.uniform(.5,1.5),7); sgn=1 if r.random()<.7 else -1; c,n=S2.snap(np.array([a+(b-a)*t_+fa*.006*np.sin(k+z*3)+sgn*fu*.10*np.cos(z)+sv*.10*np.sin(z) for z in g_])); L2.add(c,n,.0060*r.uniform(.5,1.3),.0062,taper=.6)
+        for k in range(170):           # 손등과 손바닥의 잔금
+            sgn=1 if k%2 else -1; u,v=r.random(),r.uniform(-.40,.40); ld=kn[2]-w; la=nrm(np.cross(ld,up)); c0=w+ld*u+la*v+sgn*up*.18; di=nrm(la+ld*r.normal()*.8); q=np.linspace(0,r.uniform(.08,.22),6)[:,None]; c,n=S2.snap(c0+di*q+nrm(ld)*.008*np.sin(q*40+k)); L2.add(c,n,.0040*r.uniform(.6,1.3),.0066,taper=.6)
+    FL['limbs']=L2
+fine_lines()
 if 'cloth' in sys.argv: sys.argv.append('only')
 q=float(sys.argv[1]) if len(sys.argv)>1 else 1
 if 'only' not in sys.argv: skin('head',int(2048*q),True,True); skin('limbs',int(2048*q)); skin('torso',int(2048*q))
