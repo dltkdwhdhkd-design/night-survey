@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { loadGhost } from './ghost.js';
-import { corridor } from './corridor.js';
+import { loadSchool } from './env.js';
 const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches, lite = qs.get('q') ? qs.get('q') === 'lite' : touch;
 const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.4 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
-const S = new THREE.Scene(); S.background = new THREE.Color(0x020304); S.fog = new THREE.FogExp2(0x020304, .085);
-const cam = new THREE.PerspectiveCamera(58, 1, .05, 60); S.add(cam); const room = corridor(); S.add(room);
-const amb = new THREE.HemisphereLight(0x2a3a50, 0x0a0806, .30); S.add(amb); const moon = new THREE.DirectionalLight(0x6f93c4, .22); moon.position.set(-4, 4, 1); S.add(moon);
+const S = new THREE.Scene(); S.background = new THREE.Color(0x020304); S.fog = new THREE.FogExp2(0x020304, .05);
+const cam = new THREE.PerspectiveCamera(58, 1, .05, 60); S.add(cam); const room = await loadSchool({ lite, renderer: R }); S.add(room);
+const amb = new THREE.HemisphereLight(0x2a3a50, 0x0a0806, .12); S.add(amb); const moon = new THREE.DirectionalLight(0x6f93c4, .22); moon.position.set(-4, 4, 1); S.add(moon);
 const fl = new THREE.SpotLight(0xfff0d2, 34, 16, .50, .8, 1.75); fl.castShadow = true; fl.shadow.mapSize.set(lite ? 1024 : 2048, lite ? 1024 : 2048); fl.shadow.bias = -.0006; fl.shadow.normalBias = .012; fl.shadow.camera.near = .2; S.add(fl, fl.target);
 const studio = new THREE.Group(); { const k = new THREE.DirectionalLight(0xfff2de, 2.6); k.position.set(-2.5, 3.5, 4); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.bias = -.0006; k.shadow.normalBias = .012; Object.assign(k.shadow.camera, { left: -1.4, right: 1.4, top: 2.4, bottom: -.3, near: .5, far: 10 }); const r = new THREE.DirectionalLight(0x8fb2e8, 1.8); r.position.set(3, 2.5, -4); studio.add(k, r, new THREE.HemisphereLight(0x8a94a4, 0x2c2620, 1.0)); } studio.visible = false; S.add(studio);
 let ghost, mode = 'idle', bright = false, close = false, skel, orb = { a: 0, p: .02, d: 2.9 }, last = 0, fps = 60, black = 0;
@@ -14,7 +14,7 @@ let drag; addEventListener('pointerdown', e => { if (e.target.closest('button'))
 const press = (el, v) => el.setAttribute('aria-pressed', v);
 export function set(m) { mode = m; document.querySelectorAll('[data-m]').forEach(b => press(b, b.dataset.m === m)); ghost.setMode(m); const z = { walk: -6.5, chase: -10.5, scream: 1.35, stare: .8 }[m]; ghost.root.position.set(0, 0, bright ? 0 : z ?? 0); ghost.root.updateMatrixWorld(true); ghost.teleport(); }
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => set(b.dataset.m));
-const setBright = v => { bright = v; press($('#bright'), v); studio.visible = v; room.visible = !v; fl.visible = moon.visible = amb.visible = !v; S.background.set(v ? 0x24272b : 0x020304); S.fog.density = v ? 0 : .085; ghost.root.position.z = 0; ghost.teleport(); }; $('#bright').onclick = () => setBright(!bright);
+const setBright = v => { bright = v; press($('#bright'), v); studio.visible = v; room.visible = !v; fl.visible = moon.visible = amb.visible = !v; S.background.set(v ? 0x24272b : 0x020304); S.fog.density = v ? 0 : .05; ghost.root.position.z = 0; ghost.teleport(); }; $('#bright').onclick = () => setBright(!bright);
 $('#face').onclick = () => { close = !close; press($('#face'), close); orb.d = close ? .82 : 2.9; }; $('#bones').onclick = () => { skel.visible = !skel.visible; press($('#bones'), skel.visible); };
 const eye = new THREE.Vector3(), tgt = new THREE.Vector3(), ft = new THREE.Vector3(0, 1.3, 0), hp = new THREE.Vector3();
 let probe = null;

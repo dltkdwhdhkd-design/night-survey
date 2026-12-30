@@ -103,6 +103,31 @@ VN=np.concatenate(_o); vkd=KD(VN[:,:3]); print('vein pts',len(VN))
 def lerp(a,b,t): t=np.clip(t,0,1)[:,None]; return a*(1-t)+np.asarray(b)*t
 def sst(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def gd(P,c,s): return np.exp(-(((P-c)/s)**2).sum(1))
+import json
+CAM=json.load(open('/home/claude/night-survey/art/guide/cameras.json')); IMG={k:cv2.imread(f'paint/{k}_paint.png')[...,::-1].astype(np.float32)/255. for k in CAM}
+def bil(im,u,v):
+    h,w=im.shape[:2]; m=cv2.remap(im,(u*w-.5).astype(np.float32).reshape(1,-1) if len(u)<32000 else (u*w-.5).astype(np.float32).reshape(-1,1)[:0].reshape(0,1),(v*h-.5).astype(np.float32).reshape(1,-1) if len(u)<32000 else np.zeros((0,1),np.float32),cv2.INTER_LINEAR) if len(u)<32000 else None
+    if m is not None: return m.reshape(len(u),-1)
+    o=[]
+    for i in range(0,len(u),30000): o.append(bil(im,u[i:i+30000],v[i:i+30000]))
+    return np.concatenate(o)
+def depthmap(cam,parts,flip,n=1024):
+    c,r_,u_=(np.array(cam[k],float) for k in('c','right','up')); fw=np.cross(r_,u_); T=[];A=[]
+    for k in parts:
+        P=PT[k]['P']*([-1,1,1] if flip else [1,1,1]); F=np.array(PT[k]['F']); q=np.c_[(P-c)@r_/cam['half']*.5+.5,.5-(P-c)@u_/cam['half']*.5]; d=(P-c)@fw; 
+        for t in([0,1,2],[0,2,3]): T.append(q[F[:,t]]); A.append(d[F[:,t]][...,None])
+    O,M_=raster(np.concatenate(T),np.concatenate(A).astype(np.float64),n,False); D_=np.where(M_>0,O[...,0],-9.); return D_
+def project(P,N,name,flip,parts,k=3.,lo=.12,tol=.09):
+    cam=CAM[name]; f=np.array([-1,1,1.]) if flip else np.ones(3); p=P*f; n=N*f; c,r_,u_=(np.array(cam[x],float) for x in('c','right','up')); fw=np.cross(r_,u_); u=(p-c)@r_/cam['half']*.5+.5; v=.5-(p-c)@u_/cam['half']*.5; ins=(u>.004)&(u<.996)&(v>.004)&(v<.996); D_=depthmap(cam,parts,flip); d=(p-c)@fw; dd=bil(cv2.erode(D_,np.ones((3,3)))[...,None],np.clip(u,0,1),np.clip(v,0,1))[:,0]; vis=1-sst(tol*.5,tol,dd-d)
+    im=IMG[name]; col=bil(im,np.clip(u,0,1),np.clip(v,0,1)); bg=1-sst(.01,.05,np.abs(col-.502).max(1)); mk=(np.abs(im-.502).max(2)<.02).astype(np.uint8); mk=cv2.morphologyEx(mk,cv2.MORPH_OPEN,np.ones((9,9))); edge=bil(cv2.GaussianBlur(cv2.dilate(mk,np.ones((7,7))).astype(np.float32),(0,0),3)[...,None],np.clip(u,0,1),np.clip(v,0,1))[:,0]
+    w=sst(lo,.75,n@fw)**1.*np.clip(n@fw,0,1)**k*vis*ins*(1-sst(.05,.5,edge)); lum=im.mean(2); det=lum-cv2.GaussianBlur(lum,(0,0),7); return col,w,bil(det[...,None],np.clip(u,0,1),np.clip(v,0,1))[:,0]
+def paint(P,N,col,h,views,parts):
+    C=np.zeros_like(col);S=np.zeros(len(P));D_=np.zeros(len(P))
+    for nm,fl,sel in views: c,w,d=project(P,N,nm,fl,parts); w=w*sel; C+=c*w[:,None];S+=w;D_+=d*w
+    ok=S>1e-4; C[ok]/=S[ok,None];D_[ok]/=S[ok]; a=sst(.002,.05,S); g=ok&(a>.9)
+    lo=lambda x:x.mean(0); m0,s0=col[g].mean(0),col[g].std(0); m1,s1=C[g].mean(0),C[g].std(0); base=np.clip((col-m0)/s0*np.minimum(s1,s0)*.55+m1,.02,1)          # 그림이 닿지 않는 곳도 같은 색조로
+    print('  그림이 덮은 비율',round(float(a.mean()),2)); return base*(1-a[:,None])+C*a[:,None],h*(1-.72*a)+D_*.060*a,a,(m0,s0,m1,s1)
+STAT={}
 def skin(name,n,wrap=False,rad=None):
     Pm,Nm,M=maps(name,n,wrap,rad); P=Pm[M].astype(np.float64); Nn=Nm[M]; print(name,len(P),flush=True); L=len(P)
     big=fbm(P,1.3,4,1); mid=fbm(P,4.5,4,2); fine=fbm(P,16,4,3); mic=vnoise(P*62,4); mott=fbm(P+fbm(P,2,3,9)[:,None]*.6,2.6,4,5)
@@ -150,6 +175,11 @@ def skin(name,n,wrap=False,rad=None):
         foot=~hand; mud=foot*sst(.38,.62,fbm(P,3.2,5,44)+.42*sst(-6.6,-8.15,P[:,1])-.10); col=lerp(col,[.085,.060,.040],mud*.90); h+=mud*(.012+.03*(fbm(P,22,3,45)-.5)); ro+=mud*.18-.3*mud*sst(.55,.7,mid); toe=foot*sst(1.2,1.9,P[:,2]); col=lerp(col,[.10,.07,.08],toe*.6)
     if name=='torso':
         mud=sst(.40,.66,fbm(P,2.4,5,44)+.35*sst(-4,-7,P[:,1])-.12)*(P[:,1]<0); col=lerp(col,[.10,.075,.05],mud*.75); ro+=mud*.12
+    if name=='head': col,h,cov,STAT['h']=paint(P,Nn,col,h,[('face_front',0,1.),('face_side',0,(P[:,0]<.25)*1.),('face_side',1,(P[:,0]>-.25)*1.)],['head','torso'])
+    if name=='limbs':
+        hd=(P[:,1]>-1)*1.; col2,h2,cov,STAT['l']=paint(P,Nn,col,h,[('hand_back',0,hd*(P[:,0]>0)),('hand_palm',0,hd*(P[:,0]>0)),('hand_back',1,hd*(P[:,0]<0)),('hand_palm',1,hd*(P[:,0]<0))],['limbs','torso']); m0,s0,m1,s1=STAT['l']; m0h,s0h,m1h,s1h=STAT['h']; ft=np.clip((col-m0)/s0*s0*.8+m1h*.93,.02,1); mudk=np.clip((.34-col.mean(1))/.2,0,1)[:,None]; ft=ft*(1-mudk)+col*mudk; k=hd[:,None]; col=col2*k+ft*(1-k); h=h2*hd+h*(1-hd)
+    if name=='torso':
+        m0h,s0h,m1h,s1h=STAT['h']; c1,h1,cov,_=paint(P,Nn,col,h,[('face_front',0,(P[:,1]>8.6)*1.),('face_side',0,((P[:,0]<.25)&(P[:,1]>8.6))*1.),('face_side',1,((P[:,0]>-.25)&(P[:,1]>8.6))*1.),('hand_back',0,(P[:,0]>3)*1.),('hand_palm',0,(P[:,0]>3)*1.),('hand_back',1,(P[:,0]<-3)*1.),('hand_palm',1,(P[:,0]<-3)*1.)],['head','torso','limbs']); base=np.clip((col-m0h)*.8+m1h*.95,.02,1); mudk=np.clip((.32-col.mean(1))/.2,0,1)[:,None]; base=base*(1-mudk)+col*mudk; k=(cov*sst(8.55,9.1,np.where(P[:,1]>7,P[:,1],99)))[:,None]; col=base*(1-k)+c1*k; h=h*(1-k[:,0]*.7)+h1*k[:,0]*.7
     # 물기 : 젖어 번들거리는 얼룩
     wet=sst(.50,.60,fbm(P,3.6,4,66)); ro-=wet*.17; col*=(1-.10*wet)[:,None]
     H=np.zeros(M.shape,np.float32);H[M]=h; C=np.zeros((*M.shape,3),np.float32);C[M]=col; Rg=np.full(M.shape,.6,np.float32);Rg[M]=ro; finish(n,Pm,Nm,M,H,C,Rg,name)
@@ -163,9 +193,12 @@ def per(f,s,ax=None):
 wx=per((5,26),1)*1.1; wy=per((26,5),2)*1.1; tx=(x+wx)/n*T; ty=(y+wy)/n*T; r=np.random.default_rng(9); wa=r.uniform(.55,1.1,T);we=r.uniform(.55,1.1,T); tone1=r.normal(size=T);tone2=r.normal(size=T)
 ix=np.floor(tx).astype(int)%T; iy=np.floor(ty).astype(int)%T; fx=tx-np.floor(tx)-.5; fy=ty-np.floor(ty)-.5; slub=per((3,14),3)*.10; slub2=per((14,3),4)*.10
 pa=np.clip(1-(abs(fx)/(.46*(wa[ix]+slub)))**2,0,1)**.5; pb=np.clip(1-(abs(fy)/(.46*(we[iy]+slub2)))**2,0,1)**.5; ov=((ix+iy)%2)*2-1; ha=pa*(.62+.38*ov*np.cos(fy*np.pi)); hb=pb*(.62-.38*ov*np.cos(fx*np.pi)); ha=np.where(pa>0,ha,0);hb=np.where(pb>0,hb,0); H=np.maximum(ha,hb); fib=np.where(ha>hb,per((90,8),5),per((8,90),6)); H=H+fib*.05*(H>0)
-base=np.array([.50,.45,.345]); t=np.where(ha>hb,tone1[ix],tone2[iy])*.075+fib*.05+per((4,4),7)*.05; C=base*(1+t)[...,None]*(.30+.72*np.clip(H,0,1))[...,None]
-gx=(np.roll(H,-1,1)-np.roll(H,1,1))*1.25; gy=(np.roll(H,-1,0)-np.roll(H,1,0))*1.25; N=nrm(np.dstack([-gx,gy,np.ones_like(gx)]))
-cv2.imwrite('out/cloth_c.webp',(np.clip(C,0,1)[...,::-1]*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); cv2.imwrite('out/cloth_n.webp',((N[...,::-1]*.5+.5)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
+base=np.array([.50,.45,.345]); hp=cv2.imread('paint/hemp_tile.png')[...,::-1].astype(np.float32)/255.; L0=hp.shape[0]; sm=np.abs(hp[0]-hp[-1]).mean(),np.abs(hp[1]-hp[0]).mean(); print('삼베 이음매',sm)
+def heal(a,ax,w=48):
+    a=np.moveaxis(a,ax,0).copy(); b=np.roll(a,L0//2,0); r_=np.clip((np.minimum(np.arange(L0),L0-1-np.arange(L0)))/w,0,1); r_=(r_*r_*(3-2*r_))[:,None,None]; return np.moveaxis(a*r_+np.roll(a,L0//2+37,0)*(1-r_),0,ax)
+if sm[0]>sm[1]*1.6: hp=heal(heal(hp,0),1)
+lm=hp.mean(2); H=cv2.GaussianBlur(lm,(0,0),1.); H=H-cv2.GaussianBlur(H,(0,0),24); C=cv2.resize(hp,(1024,1024),interpolation=cv2.INTER_AREA); C=C-cv2.GaussianBlur(C,(0,0),90)+C.mean((0,1)); H=cv2.resize(H,(1024,1024),interpolation=cv2.INTER_AREA)*9.
+gx=(np.roll(H,-1,1)-np.roll(H,1,1)); gy=(np.roll(H,-1,0)-np.roll(H,1,0)); N=nrm(np.dstack([-gx,gy,np.ones_like(gx)])); cv2.imwrite('out/cloth_c.webp',(np.clip(C,0,1)[...,::-1]*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90]); cv2.imwrite('out/cloth_n.webp',((N[...,::-1]*.5+.5)*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,90])
 # 올풀림
 S=1024; a=np.zeros((512,S),np.float32);c=np.zeros((512,S),np.float32); r=np.random.default_rng(3)
 for k in range(520):
@@ -188,6 +221,8 @@ def ev(a,rr,w,dep=0):
 for k in range(30): ev(r.uniform(0,6.283),r.uniform(.55,.8),r.uniform(1.2,3.6))
 vb=cv2.GaussianBlur(vm,(0,0),5); C=C*(1-.55*vb[...,None])+np.array([.45,.07,.05])*.55*vb[...,None]; C=C*(1-.8*vm[...,None])+np.array([.28,.02,.02])*.8*vm[...,None]
 ir=1-sst(.185,.200,e); fi=.5+.5*np.sin(an*70+f(3,5)*14); ic=np.array([.50,.53,.50])*(.72+.35*fi*sst(.03,.14,e))[...,None]; ic*=(1-.62*sst(.15,.198,e))[...,None]; C=C*(1-ir[...,None])+ic*ir[...,None]; C=C*(1-(.30*np.exp(-((e-.205)/.02)**2))[...,None]); pu=1-sst(.030,.040,e+.0012*np.sin(an*3)); C=C*(1-pu[...,None])+np.array([.004,.003,.003])*pu[...,None]; cl=.24*sst(.4,.7,f(1.6,8))*ir*(1-pu); C=C*(1-cl[...,None])+np.array([.72,.73,.70])*cl[...,None]
+ep=cv2.resize(cv2.imread('paint/eye_paint.png'),(1024,1024),interpolation=cv2.INTER_AREA)[...,::-1]/255.; C=ep*(1-.55*sst(.26,.60,e))[...,None]
+cv2.imwrite('out/nail_c.webp',cv2.resize(cv2.imread('paint/hand_back_paint.png'),(1024,1024),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,88])
 cv2.imwrite('out/eye_c.webp',(np.clip(C,0,1)[...,::-1]*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,92])
 # ── 이 · 살
 n=512; y,x=np.mgrid[0:n,0:n]/n; P=np.stack([x*8,y*6,0*x],-1).reshape(-1,3); a=fbm(P,2,4,3).reshape(n,n); b=fbm(P*[6,1,1],2,3,8).reshape(n,n); C=np.ones((n,n,3))*[.60,.53,.36]; 

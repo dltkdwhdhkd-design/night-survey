@@ -21,6 +21,11 @@ def acc(a,ct,ty,tgt=34962,norm=False,mm=False):
 groups={'skin_head':['head'],'skin_limb':['limbs'],'skin_body':['torso'],'flesh':['mouthin','gumU','gumL','tongue'],'cloth':[k for k in PT if PT[k]['mat']=='cloth'],'fringe':['fringe'],'hairA':['hairA'],'hairB':['hairB'],'teeth':['teeth'],'eye':['eyeL','eyeR'],'nail':['nails']}
 meshes=[];nodes=[];mats=[];tot=0
 for gi,(g,ks) in enumerate(groups.items()):
+    if g=='nail':    # 손톱도 받은 손등 그림에서 색을 가져온다
+        cam=json.load(open('/home/claude/night-survey/art/guide/cameras.json'))['hand_back']; p=PT['nails']; Q=p['P'].copy(); Q[:,0]=abs(Q[:,0]); toe=Q[:,1]<-1; c_,r_,u_=(np.array(cam[k]) for k in('c','right','up')); uv=np.c_[(Q-c_)@r_/cam['half']*.5+.5,.5+(Q-c_)@u_/cam['half']*.5]; nn=90; f0=uv[0*nn+0:1*nn] ; m_=uv[2*nn:3*nn]; 
+        for b_ in range(0,len(uv),nn):
+            if toe[b_]: uv[b_:b_+nn]=m_
+        p['UV']=uv
     X=dict(P=[],N=[],U=[],C=[],J=[],W=[],I=[],m=[[],[],[]],mn=[[],[],[]]); off=0; hasm=any(PT[k].get('morph') for k in ks)
     for k in ks:
         p=PT[k]; P=p['P']; F=p['F']; N=p['N'] if p['N'] is not None else vn(P,F); UV=p['UV']; n=len(P); ao=AO.get(k,np.ones(n)); ao=.72+.28*ao if k.startswith('eye') else (.42+.58*np.minimum(ao*3,1) if k=='teeth' else ao); C=np.repeat((.16+.84*np.clip(ao*1.12,0,1)**1.25)[:,None],3,1)

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>야간조사반 · 폐교 둘러보기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#cfcabd;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+button{font:600 15px/1 inherit;font-family:inherit;color:#cfcabd;background:rgba(20,19,16,.72);border:1px solid #4a453a;border-radius:4px;padding:12px 14px;touch-action:manipulation}
+button[aria-pressed=true]{background:#8d8468;color:#12110d;border-color:#8d8468}
+button:focus-visible{outline:2px solid #e8dfc2;outline-offset:2px}
+.gap{width:12px}
+#go{position:fixed;right:14px;top:12px;font-size:15px;color:#cfcabd;padding:8px 0}
+#info{position:fixed;left:14px;top:12px;font-size:13px;line-height:1.6;color:#8f8a7c;white-space:pre-line;pointer-events:none}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000;font-size:16px;color:#8f8a7c}
+#black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+#load[hidden]{display:none}
+.walk{position:fixed;right:18px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.walk button{width:84px;height:68px;font-size:16px}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><canvas id="c"></canvas><div id="info"></div>
+<div class="walk"><button id="fwd">앞으로</button><button id="back">뒤로</button></div>
+<div id="ui"><button data-p="out" aria-pressed="true">건물 바깥</button><button data-p="in" aria-pressed="false">2층 복도</button><span class="gap"></span><button id="torch" aria-pressed="true">손전등</button><button id="gho" aria-pressed="false">귀신 세워 두기</button></div>
+<a id="go" href="./ghost.html">귀신 보기</a>
+<div id="load">불러오는 중</div>
+<script type="module" src="./src/walk.js"></script></body></html>
