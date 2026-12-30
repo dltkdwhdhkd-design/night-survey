@@ -1,416 +1,1220 @@
 {
 "bgm_out": {
 "g": "음악",
-"t": "건물 바깥 배경음악",
-"len": 72.0,
-"loop": true
+"t": "건물 바깥",
+"len": 68.0,
+"loop": true,
+"src": [
+[
+"Ancient Caverns",
+"congusbongus",
+"https://opengameart.org/content/ancient-caverns-horror-ambient-loop",
+"CC0"
+]
+]
 },
 "bgm_in": {
 "g": "음악",
-"t": "복도 배경음악 (낡은 풍금)",
-"len": 80.0,
-"loop": true
+"t": "복도",
+"len": 74.0,
+"loop": true,
+"src": [
+[
+"Horror Ambience",
+"Robster881",
+"https://freesound.org/s/333220/",
+"CC0"
+]
+]
 },
 "bgm_tension": {
 "g": "음악",
 "t": "귀신이 가까울 때",
-"len": 36.0,
-"loop": true
+"len": 74.4236735,
+"loop": true,
+"src": [
+[
+"A Lurking Evil",
+"congusbongus",
+"https://opengameart.org/content/a-lurking-evil-horror-ambience",
+"CC0"
+]
+]
 },
 "bgm_chase": {
 "g": "음악",
 "t": "쫓아올 때",
-"len": 31.5789342,
-"loop": true
+"len": 41.1389796,
+"loop": true,
+"src": [
+[
+"Horror Chase.wav",
+"jhooper",
+"https://freesound.org/s/141135/",
+"CC0"
+]
+]
 },
 "amb_wind": {
 "g": "배경",
-"t": "바람 (바깥)",
-"len": 40.0,
-"loop": true
+"t": "겨울바람 (바깥)",
+"len": 28.0,
+"loop": true,
+"src": [
+[
+"R27-28-Big Cold Winter Wind.wav",
+"craigsmith",
+"https://freesound.org/people/craigsmith/sounds/481148",
+"CC0"
+]
+]
 },
 "amb_room": {
 "g": "배경",
-"t": "빈 건물 (물방울, 나무 튀는 소리)",
-"len": 36.0,
-"loop": true
-},
-"step_wood1": {
-"g": "발소리",
-"t": "나무 마루 발소리 1",
-"len": 0.8,
-"loop": false
-},
-"step_wood2": {
-"g": "발소리",
-"t": "나무 마루 발소리 2",
-"len": 0.8,
-"loop": false
-},
-"step_wood3": {
-"g": "발소리",
-"t": "나무 마루 발소리 3",
-"len": 0.8,
-"loop": false
-},
-"step_wood4": {
-"g": "발소리",
-"t": "나무 마루 발소리 4",
-"len": 0.8,
-"loop": false
-},
-"step_wood5": {
-"g": "발소리",
-"t": "나무 마루 발소리 5",
-"len": 0.8,
-"loop": false
-},
-"step_wood6": {
-"g": "발소리",
-"t": "나무 마루 발소리 6",
-"len": 0.8,
-"loop": false
-},
-"step_conc1": {
-"g": "발소리",
-"t": "시멘트 발소리 1",
-"len": 0.8,
-"loop": false
-},
-"step_conc2": {
-"g": "발소리",
-"t": "시멘트 발소리 2",
-"len": 0.8,
-"loop": false
-},
-"step_conc3": {
-"g": "발소리",
-"t": "시멘트 발소리 3",
-"len": 0.8,
-"loop": false
-},
-"step_conc4": {
-"g": "발소리",
-"t": "시멘트 발소리 4",
-"len": 0.8,
-"loop": false
-},
-"step_conc5": {
-"g": "발소리",
-"t": "시멘트 발소리 5",
-"len": 0.8,
-"loop": false
-},
-"step_dirt1": {
-"g": "발소리",
-"t": "흙과 마른 풀 발소리 1",
-"len": 0.8,
-"loop": false
-},
-"step_dirt2": {
-"g": "발소리",
-"t": "흙과 마른 풀 발소리 2",
-"len": 0.8,
-"loop": false
-},
-"step_dirt3": {
-"g": "발소리",
-"t": "흙과 마른 풀 발소리 3",
-"len": 0.8,
-"loop": false
-},
-"step_dirt4": {
-"g": "발소리",
-"t": "흙과 마른 풀 발소리 4",
-"len": 0.8,
-"loop": false
-},
-"step_dirt5": {
-"g": "발소리",
-"t": "흙과 마른 풀 발소리 5",
-"len": 0.8,
-"loop": false
-},
-"step_dirt6": {
-"g": "발소리",
-"t": "흙과 마른 풀 발소리 6",
-"len": 0.8,
-"loop": false
-},
-"creak1": {
-"g": "건물",
-"t": "마루 삐걱 1",
-"len": 4.0990703,
-"loop": false
-},
-"creak2": {
-"g": "건물",
-"t": "마루 삐걱 2",
-"len": 4.593356,
-"loop": false
-},
-"creak3": {
-"g": "건물",
-"t": "마루 삐걱 3",
-"len": 4.1647619,
-"loop": false
-},
-"creak4": {
-"g": "건물",
-"t": "마루 삐걱 4",
-"len": 4.0775737,
-"loop": false
-},
-"creak5": {
-"g": "건물",
-"t": "마루 삐걱 5",
-"len": 4.2028798,
-"loop": false
-},
-"door_open1": {
-"g": "건물",
-"t": "미닫이문 여는 소리 1",
-"len": 5.5999773,
-"loop": false
-},
-"door_open2": {
-"g": "건물",
-"t": "미닫이문 여는 소리 2",
-"len": 5.5999773,
-"loop": false
-},
-"door_open3": {
-"g": "건물",
-"t": "미닫이문 여는 소리 3",
-"len": 5.5999773,
-"loop": false
-},
-"door_slam1": {
-"g": "건물",
-"t": "문이 쾅 닫힘 1",
-"len": 4.1999773,
-"loop": false
-},
-"door_slam2": {
-"g": "건물",
-"t": "문이 쾅 닫힘 2",
-"len": 4.1999773,
-"loop": false
-},
-"knock1": {
-"g": "건물",
-"t": "똑똑 두드리는 소리 1",
-"len": 5.7999773,
-"loop": false
-},
-"knock2": {
-"g": "건물",
-"t": "똑똑 두드리는 소리 2",
-"len": 5.7999773,
-"loop": false
-},
-"swing1": {
-"g": "건물",
-"t": "그네 쇠사슬 1",
-"len": 3.8999773,
-"loop": false
-},
-"swing2": {
-"g": "건물",
-"t": "그네 쇠사슬 2",
-"len": 4.1999773,
-"loop": false
-},
-"swing3": {
-"g": "건물",
-"t": "그네 쇠사슬 3",
-"len": 4.4999773,
-"loop": false
-},
-"glass": {
-"g": "건물",
-"t": "유리 깨지는 소리",
-"len": 4.9999773,
-"loop": false
-},
-"chime": {
-"g": "건물",
-"t": "고장 난 학교 종",
-"len": 16.1999773,
-"loop": false
-},
-"torch": {
-"g": "물건",
-"t": "손전등 딸깍",
-"len": 0.16,
-"loop": false
-},
-"paper": {
-"g": "물건",
-"t": "종이 바스락",
-"len": 0.8,
-"loop": false
+"t": "빈 건물 안",
+"len": 41.0,
+"loop": true,
+"src": [
+[
+"Dark Dungeon Ambience",
+"Kinoton",
+"https://freesound.org/s/516566/",
+"CC0"
+]
+]
 },
 "heart": {
 "g": "몸",
 "t": "심장 소리",
 "len": 0.95,
-"loop": true
+"loop": true,
+"src": [
+[
+"Single Heartbeat Clean HQ_BeatSmith.wav",
+"Lunardrive",
+"https://freesound.org/people/Lunardrive/sounds/22440",
+"CC0"
+]
+]
+},
+"step_wood1": {
+"g": "발소리",
+"t": "나무 마루 발소리 1",
+"len": 0.4702721,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+]
+]
+},
+"step_wood2": {
+"g": "발소리",
+"t": "나무 마루 발소리 2",
+"len": 0.965805,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+],
+[
+"Wood Floor Creak",
+"sthran",
+"https://freesound.org/s/572645/",
+"CC0"
+]
+]
+},
+"step_wood3": {
+"g": "발소리",
+"t": "나무 마루 발소리 3",
+"len": 0.3879365,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+]
+]
+},
+"step_wood4": {
+"g": "발소리",
+"t": "나무 마루 발소리 4",
+"len": 0.3668254,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+]
+]
+},
+"step_wood5": {
+"g": "발소리",
+"t": "나무 마루 발소리 5",
+"len": 0.9479365,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+],
+[
+"Wood Creak Single V2",
+"Rudmer_Rotteveel",
+"https://freesound.org/s/502504/",
+"CC0"
+]
+]
+},
+"step_wood6": {
+"g": "발소리",
+"t": "나무 마루 발소리 6",
+"len": 0.3508163,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+]
+]
+},
+"step_wood7": {
+"g": "발소리",
+"t": "나무 마루 발소리 7",
+"len": 1.1018367,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+],
+[
+"Wood Creak Single V3",
+"Rudmer_Rotteveel",
+"https://freesound.org/s/502511/",
+"CC0"
+]
+]
+},
+"step_wood8": {
+"g": "발소리",
+"t": "나무 마루 발소리 8",
+"len": 0.3141043,
+"loop": false,
+"src": [
+[
+"Wood Steps",
+"Phil25",
+"https://freesound.org/s/208104/",
+"CC0"
+]
+]
+},
+"step_conc1": {
+"g": "발소리",
+"t": "시멘트 발소리 1",
+"len": 0.3955102,
+"loop": false,
+"src": [
+[
+"Footsteps - Stone, Rock, Concrete, Cement",
+"SecureSubset",
+"https://freesound.org/s/813622/",
+"CC0"
+],
+[
+"light footsteps on concrete walking.wav",
+"rsellick",
+"https://freesound.org/s/545543/",
+"CC0"
+],
+[
+"02-Man fast walking concrete.wav",
+"14GPanskaHonc_Petr",
+"https://freesound.org/s/419165/",
+"CC0"
+]
+]
+},
+"step_conc2": {
+"g": "발소리",
+"t": "시멘트 발소리 2",
+"len": 0.342517,
+"loop": false,
+"src": [
+[
+"Footsteps - Stone, Rock, Concrete, Cement",
+"SecureSubset",
+"https://freesound.org/s/813622/",
+"CC0"
+],
+[
+"light footsteps on concrete walking.wav",
+"rsellick",
+"https://freesound.org/s/545543/",
+"CC0"
+],
+[
+"02-Man fast walking concrete.wav",
+"14GPanskaHonc_Petr",
+"https://freesound.org/s/419165/",
+"CC0"
+]
+]
+},
+"step_conc3": {
+"g": "발소리",
+"t": "시멘트 발소리 3",
+"len": 0.339093,
+"loop": false,
+"src": [
+[
+"Footsteps - Stone, Rock, Concrete, Cement",
+"SecureSubset",
+"https://freesound.org/s/813622/",
+"CC0"
+],
+[
+"light footsteps on concrete walking.wav",
+"rsellick",
+"https://freesound.org/s/545543/",
+"CC0"
+],
+[
+"02-Man fast walking concrete.wav",
+"14GPanskaHonc_Petr",
+"https://freesound.org/s/419165/",
+"CC0"
+]
+]
+},
+"step_conc4": {
+"g": "발소리",
+"t": "시멘트 발소리 4",
+"len": 0.4320181,
+"loop": false,
+"src": [
+[
+"Footsteps - Stone, Rock, Concrete, Cement",
+"SecureSubset",
+"https://freesound.org/s/813622/",
+"CC0"
+],
+[
+"light footsteps on concrete walking.wav",
+"rsellick",
+"https://freesound.org/s/545543/",
+"CC0"
+],
+[
+"02-Man fast walking concrete.wav",
+"14GPanskaHonc_Petr",
+"https://freesound.org/s/419165/",
+"CC0"
+]
+]
+},
+"step_conc5": {
+"g": "발소리",
+"t": "시멘트 발소리 5",
+"len": 0.3112472,
+"loop": false,
+"src": [
+[
+"Footsteps - Stone, Rock, Concrete, Cement",
+"SecureSubset",
+"https://freesound.org/s/813622/",
+"CC0"
+],
+[
+"light footsteps on concrete walking.wav",
+"rsellick",
+"https://freesound.org/s/545543/",
+"CC0"
+],
+[
+"02-Man fast walking concrete.wav",
+"14GPanskaHonc_Petr",
+"https://freesound.org/s/419165/",
+"CC0"
+]
+]
+},
+"step_conc6": {
+"g": "발소리",
+"t": "시멘트 발소리 6",
+"len": 0.4320181,
+"loop": false,
+"src": [
+[
+"Footsteps - Stone, Rock, Concrete, Cement",
+"SecureSubset",
+"https://freesound.org/s/813622/",
+"CC0"
+],
+[
+"light footsteps on concrete walking.wav",
+"rsellick",
+"https://freesound.org/s/545543/",
+"CC0"
+],
+[
+"02-Man fast walking concrete.wav",
+"14GPanskaHonc_Petr",
+"https://freesound.org/s/419165/",
+"CC0"
+]
+]
+},
+"step_dirt1": {
+"g": "발소리",
+"t": "흙과 마른 잎 발소리 1",
+"len": 0.3,
+"loop": false,
+"src": [
+[
+"Footsteps_Leaves_Stereo.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/496420",
+"CC0"
+],
+[
+"R11-34-Slow Deliberate Steps.wav",
+"craigsmith",
+"https://freesound.org/people/craigsmith/sounds/480460",
+"CC0"
+]
+]
+},
+"step_dirt2": {
+"g": "발소리",
+"t": "흙과 마른 잎 발소리 2",
+"len": 0.3,
+"loop": false,
+"src": [
+[
+"Footsteps_Leaves_Stereo.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/496420",
+"CC0"
+],
+[
+"R11-34-Slow Deliberate Steps.wav",
+"craigsmith",
+"https://freesound.org/people/craigsmith/sounds/480460",
+"CC0"
+]
+]
+},
+"step_dirt3": {
+"g": "발소리",
+"t": "흙과 마른 잎 발소리 3",
+"len": 0.3,
+"loop": false,
+"src": [
+[
+"Footsteps_Leaves_Stereo.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/496420",
+"CC0"
+],
+[
+"R11-34-Slow Deliberate Steps.wav",
+"craigsmith",
+"https://freesound.org/people/craigsmith/sounds/480460",
+"CC0"
+]
+]
+},
+"step_dirt4": {
+"g": "발소리",
+"t": "흙과 마른 잎 발소리 4",
+"len": 0.3,
+"loop": false,
+"src": [
+[
+"Footsteps_Leaves_Stereo.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/496420",
+"CC0"
+],
+[
+"R11-34-Slow Deliberate Steps.wav",
+"craigsmith",
+"https://freesound.org/people/craigsmith/sounds/480460",
+"CC0"
+]
+]
+},
+"step_dirt5": {
+"g": "발소리",
+"t": "흙과 마른 잎 발소리 5",
+"len": 0.3,
+"loop": false,
+"src": [
+[
+"Footsteps_Leaves_Stereo.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/496420",
+"CC0"
+],
+[
+"Footsteps_Mountain_Boots_Gravel_Mono.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/556002",
+"CC0"
+]
+]
+},
+"step_dirt6": {
+"g": "발소리",
+"t": "흙과 마른 잎 발소리 6",
+"len": 0.3,
+"loop": false,
+"src": [
+[
+"Footsteps_Leaves_Stereo.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/496420",
+"CC0"
+],
+[
+"Footsteps_Mountain_Boots_Gravel_Mono.wav",
+"Nox_Sound",
+"https://freesound.org/people/Nox_Sound/sounds/556002",
+"CC0"
+]
+]
+},
+"creak1": {
+"g": "건물",
+"t": "마루 삐걱 1",
+"len": 1.377483,
+"loop": false,
+"src": [
+[
+"Wood Creak Single V3",
+"Rudmer_Rotteveel",
+"https://freesound.org/s/502511/",
+"CC0"
+]
+]
+},
+"creak2": {
+"g": "건물",
+"t": "마루 삐걱 2",
+"len": 1.4207937,
+"loop": false,
+"src": [
+[
+"Wood Creak Single V1",
+"Rudmer_Rotteveel",
+"https://freesound.org/s/502505/",
+"CC0"
+]
+]
+},
+"creak3": {
+"g": "건물",
+"t": "마루 삐걱 3",
+"len": 0.9604308,
+"loop": false,
+"src": [
+[
+"Wood Creak Single V2",
+"Rudmer_Rotteveel",
+"https://freesound.org/s/502504/",
+"CC0"
+]
+]
+},
+"creak4": {
+"g": "건물",
+"t": "마루 삐걱 4",
+"len": 1.3565079,
+"loop": false,
+"src": [
+[
+"Wood Floor Creak",
+"sthran",
+"https://freesound.org/s/572645/",
+"CC0"
+]
+]
+},
+"creak5": {
+"g": "건물",
+"t": "마루 삐걱 5",
+"len": 1.8455329,
+"loop": false,
+"src": [
+[
+"Creaking in Room 6.wav",
+"Greg_Surr",
+"https://freesound.org/s/590169/",
+"CC0"
+]
+]
+},
+"creak6": {
+"g": "건물",
+"t": "마루 삐걱 6 (길게)",
+"len": 2.670771,
+"loop": false,
+"src": [
+[
+"Wood_Creak_ 01",
+"dheming",
+"https://freesound.org/people/dheming/sounds/128659/",
+"CC BY 3.0"
+]
+]
+},
+"door_open1": {
+"g": "건물",
+"t": "낡은 나무 문 1",
+"len": 4.4040363,
+"loop": false,
+"src": [
+[
+"Old wooden door creaking",
+"VlatkoBlazek",
+"https://freesound.org/people/VlatkoBlazek/sounds/187444/",
+"CC BY 3.0"
+]
+]
+},
+"door_open2": {
+"g": "건물",
+"t": "낡은 나무 문 2",
+"len": 2.5166213,
+"loop": false,
+"src": [
+[
+"Door_handle_opening_creak.wav",
+"bouncyballblue",
+"https://freesound.org/s/547024/",
+"CC0"
+]
+]
+},
+"door_open3": {
+"g": "건물",
+"t": "낡은 나무 문 3",
+"len": 3.3935374,
+"loop": false,
+"src": [
+[
+"Door Opening Creaking",
+"dleverett",
+"https://freesound.org/s/710510/",
+"CC0"
+]
+]
+},
+"door_slam1": {
+"g": "건물",
+"t": "문이 쾅 닫힘 1",
+"len": 0.9929025,
+"loop": false,
+"src": [
+[
+"Wood Door Slam.wav",
+"MootMcnoodles",
+"https://freesound.org/s/444409/",
+"CC0"
+]
+]
+},
+"door_slam2": {
+"g": "건물",
+"t": "문이 쾅 닫힘 2",
+"len": 1.419161,
+"loop": false,
+"src": [
+[
+"Slamming Door.mp3",
+"bmusic92",
+"https://freesound.org/s/232931/",
+"CC0"
+]
+]
+},
+"knock1": {
+"g": "건물",
+"t": "문 두드리는 소리 1",
+"len": 0.4619955,
+"loop": false,
+"src": [
+[
+"Knock_wood",
+"Weak_Hero",
+"https://freesound.org/s/584941/",
+"CC0"
+]
+]
+},
+"knock2": {
+"g": "건물",
+"t": "문 두드리는 소리 2",
+"len": 0.8871202,
+"loop": false,
+"src": [
+[
+"Knock on door",
+"jankooiker",
+"https://freesound.org/s/237937/",
+"CC0"
+]
+]
+},
+"knock3": {
+"g": "건물",
+"t": "문 두드리는 소리 3",
+"len": 1.4903175,
+"loop": false,
+"src": [
+[
+"Knock_on_door.wav",
+"Philip_Daniels",
+"https://freesound.org/s/244325/",
+"CC0"
+]
+]
+},
+"swing1": {
+"g": "건물",
+"t": "그네 1",
+"len": 2.11,
+"loop": false,
+"src": [
+[
+"Creaky Playground Swing - Rope Friction 1",
+"Valerie-Vivegnis",
+"https://freesound.org/s/862995/",
+"CC0"
+]
+]
+},
+"swing2": {
+"g": "건물",
+"t": "그네 2",
+"len": 2.5205442,
+"loop": false,
+"src": [
+[
+"Creaky Playground Swing - Rope Friction 1",
+"Valerie-Vivegnis",
+"https://freesound.org/s/862995/",
+"CC0"
+]
+]
+},
+"swing3": {
+"g": "건물",
+"t": "그네 3",
+"len": 1.9966213,
+"loop": false,
+"src": [
+[
+"Creaky Playground Swing - Rope Friction 1",
+"Valerie-Vivegnis",
+"https://freesound.org/s/862995/",
+"CC0"
+]
+]
+},
+"glass": {
+"g": "건물",
+"t": "유리 깨지는 소리",
+"len": 1.2495465,
+"loop": false,
+"src": [
+[
+"Breaking Glass Stereo",
+"GN2013",
+"https://freesound.org/s/199906/",
+"CC0"
+]
+]
+},
+"chime": {
+"g": "건물",
+"t": "멀리서 울리는 종",
+"len": 6.7073243,
+"loop": false,
+"src": [
+[
+"Creepy church bell.mp3",
+"Aeonemi",
+"https://freesound.org/people/Aeonemi/sounds/180329",
+"CC0"
+]
+]
+},
+"musicbox": {
+"g": "건물",
+"t": "어디선가 도는 오르골",
+"len": 14.9695692,
+"loop": false,
+"src": [
+[
+"Music Box.wav",
+"Rickbrewin",
+"https://freesound.org/s/158206/",
+"CC0"
+]
+]
+},
+"torch": {
+"g": "물건",
+"t": "손전등 딸깍",
+"len": 0.33161,
+"loop": false,
+"src": [
+[
+"Torch Click 2",
+"BenjaminNelan",
+"https://freesound.org/s/410360/",
+"CC0"
+]
+]
+},
+"paper1": {
+"g": "물건",
+"t": "종이 바스락 1",
+"len": 0.9727891,
+"loop": false,
+"src": [
+[
+"Paper Rustle",
+"BenjaminNelan",
+"https://freesound.org/s/353125/",
+"CC0"
+]
+]
+},
+"paper2": {
+"g": "물건",
+"t": "종이 넘기는 소리",
+"len": 1.3140363,
+"loop": false,
+"src": [
+[
+"turn_paper_sheet2.wav",
+"vibe_crc",
+"https://freesound.org/s/59880/",
+"CC0"
+]
+]
 },
 "gh_croak1": {
 "g": "귀신",
-"t": "목 긁는 소리 1",
-"len": 3.6999773,
-"loop": false
+"t": "목에 걸린 숨 1",
+"len": 5.0903628,
+"loop": false,
+"src": [
+[
+"Dragons Dying Breath",
+"MickBoere",
+"https://freesound.org/s/276577/",
+"CC0"
+]
+]
 },
 "gh_croak2": {
 "g": "귀신",
-"t": "목 긁는 소리 2",
-"len": 4.4999773,
-"loop": false
+"t": "목에 걸린 숨 2",
+"len": 2.0598866,
+"loop": false,
+"src": [
+[
+"Creepy Breath",
+"Tommi3426",
+"https://freesound.org/s/353147/",
+"CC0"
+]
+]
 },
 "gh_croak3": {
 "g": "귀신",
-"t": "목 긁는 소리 3",
-"len": 3.0999773,
-"loop": false
+"t": "목에 걸린 숨 3",
+"len": 2.7293651,
+"loop": false,
+"src": [
+[
+"Monster Growl 1.wav",
+"jackieAZ",
+"https://freesound.org/s/262431/",
+"CC0"
+]
+]
 },
 "gh_breath1": {
 "g": "귀신",
-"t": "귓가의 숨소리 1",
-"len": 1.9,
-"loop": false
+"t": "귓가의 숨 1",
+"len": 2.5905442,
+"loop": false,
+"src": [
+[
+"Womans breath and shock.wav",
+"Jorgemaca",
+"https://freesound.org/s/669295/",
+"CC0"
+]
+]
 },
 "gh_breath2": {
 "g": "귀신",
-"t": "귓가의 숨소리 2",
-"len": 2.2999773,
-"loop": false
+"t": "귓가의 숨 2",
+"len": 2.0,
+"loop": false,
+"src": [
+[
+"Breath_Woman.wav",
+"audione",
+"https://freesound.org/people/audione/sounds/108160/",
+"CC0"
+]
+]
 },
 "gh_breath3": {
 "g": "귀신",
-"t": "귓가의 숨소리 3",
-"len": 1.6,
-"loop": false
+"t": "귓가의 숨 3",
+"len": 2.5499773,
+"loop": false,
+"src": [
+[
+"Shaky breaths - frightened scared young lady girl teenager.wav",
+"AderuMoro",
+"https://freesound.org/people/AderuMoro/sounds/213293/",
+"CC BY 3.0"
+]
+]
 },
 "gh_whisper1": {
 "g": "귀신",
 "t": "속삭임 1",
-"len": 2.7599773,
-"loop": false
+"len": 3.2802268,
+"loop": false,
+"src": [
+[
+"Creepy Whispering",
+"RaspberryTickle",
+"https://freesound.org/s/234044/",
+"CC0"
+]
+]
 },
 "gh_whisper2": {
 "g": "귀신",
-"t": "속삭임 2",
-"len": 2.5499773,
-"loop": false
+"t": "속삭임 2 (여럿)",
+"len": 3.4,
+"loop": false,
+"src": [
+[
+"Four_Voices_Whispering_6.wav",
+"geoneo0",
+"https://freesound.org/people/geoneo0/sounds/193812",
+"CC0"
+]
+]
 },
 "gh_whisper3": {
 "g": "귀신",
-"t": "속삭임 3",
-"len": 2.7599773,
-"loop": false
+"t": "속삭임 3 (여럿)",
+"len": 3.8,
+"loop": false,
+"src": [
+[
+"Ghostly Whispers",
+"dimbark1",
+"https://freesound.org/people/dimbark1/sounds/316797",
+"CC0"
+]
+]
 },
 "gh_whisper4": {
 "g": "귀신",
-"t": "속삭임 4",
-"len": 2.7599773,
-"loop": false
+"t": "속삭임 4 (여럿)",
+"len": 3.4000227,
+"loop": false,
+"src": [
+[
+"Four_Voices_Whispering_6.wav",
+"geoneo0",
+"https://freesound.org/people/geoneo0/sounds/193812",
+"CC0"
+]
+]
 },
 "gh_moan1": {
 "g": "귀신",
-"t": "멀리서 우는 신음 1",
-"len": 7.1,
-"loop": false
+"t": "멀리서 들리는 신음 1",
+"len": 4.7147392,
+"loop": false,
+"src": [
+[
+"Ghostly Moan.mp3",
+"SnowFightStudios",
+"https://freesound.org/s/643741/",
+"CC0"
+]
+]
 },
 "gh_moan2": {
 "g": "귀신",
-"t": "멀리서 우는 신음 2",
-"len": 7.7,
-"loop": false
+"t": "멀리서 들리는 신음 2",
+"len": 3.9405215,
+"loop": false,
+"src": [
+[
+"creepy moan.wav",
+"titsher",
+"https://freesound.org/s/204966/",
+"CC0"
+]
+]
+},
+"gh_moan3": {
+"g": "귀신",
+"t": "멀리서 들리는 신음 3",
+"len": 4.6652381,
+"loop": false,
+"src": [
+[
+"Ghost/Monster Voice (Moaning & Growling)",
+"qubodup",
+"https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+"CC0"
+]
+]
 },
 "gh_weep1": {
 "g": "귀신",
-"t": "흐느끼는 소리 1",
-"len": 8.5,
-"loop": false
+"t": "여자 울음 1",
+"len": 5.797483,
+"loop": false,
+"src": [
+[
+"women cry.wav",
+"LittleFinny",
+"https://freesound.org/s/238250/",
+"CC0"
+]
+]
 },
 "gh_weep2": {
 "g": "귀신",
-"t": "흐느끼는 소리 2",
-"len": 8.5,
-"loop": false
+"t": "여자 울음 2",
+"len": 2.319229,
+"loop": false,
+"src": [
+[
+"Mujer_Llorando_s.wav",
+"Samusasi",
+"https://freesound.org/people/Samusasi/sounds/364481",
+"CC0"
+]
+]
 },
 "gh_scream1": {
 "g": "귀신",
 "t": "비명 1",
-"len": 4.9499773,
-"loop": false
+"len": 3.8756236,
+"loop": false,
+"src": [
+[
+"Scream Of A Woman",
+"synth2",
+"https://freesound.org/s/721498/",
+"CC0"
+]
+]
 },
 "gh_scream2": {
 "g": "귀신",
 "t": "비명 2",
-"len": 5.2999773,
-"loop": false
+"len": 3.8471882,
+"loop": false,
+"src": [
+[
+"Horror movie scream, Female.wav",
+"xl57",
+"https://freesound.org/people/xl57/sounds/671198",
+"CC0"
+]
+]
+},
+"gh_scream3": {
+"g": "귀신",
+"t": "비명 3",
+"len": 2.8138095,
+"loop": false,
+"src": [
+[
+"Girl_Two_Screams.wav",
+"tcrocker68",
+"https://freesound.org/s/235595/",
+"CC0"
+]
+]
 },
 "gh_crack1": {
 "g": "귀신",
-"t": "목 꺾이는 소리 1",
-"len": 1.7999546,
-"loop": false
+"t": "뼈 꺾이는 소리 1",
+"len": 0.4805442,
+"loop": false,
+"src": [
+[
+"Thud / Falling on wooden floor / Snapping, breaking neck",
+"Breviceps",
+"https://freesound.org/s/447922/",
+"CC0"
+]
+]
 },
 "gh_crack2": {
 "g": "귀신",
-"t": "목 꺾이는 소리 2",
-"len": 1.7999546,
-"loop": false
+"t": "뼈 꺾이는 소리 2",
+"len": 0.6730159,
+"loop": false,
+"src": [
+[
+"Bone Crunch Fast.wav",
+"BrassKnucklesFilms",
+"https://freesound.org/s/192146/",
+"CC0"
+]
+]
 },
 "gh_crack3": {
 "g": "귀신",
-"t": "목 꺾이는 소리 3",
-"len": 1.7999546,
-"loop": false
+"t": "뼈 꺾이는 소리 3",
+"len": 0.7422676,
+"loop": false,
+"src": [
+[
+"BoneSnaping.mp3",
+"samueleunimancer",
+"https://freesound.org/s/578874/",
+"CC0"
+]
+]
 },
 "gh_crack4": {
 "g": "귀신",
-"t": "목 꺾이는 소리 4",
-"len": 1.7999546,
-"loop": false
+"t": "뼈 꺾이는 소리 4",
+"len": 0.8003401,
+"loop": false,
+"src": [
+[
+"Neck Bone Snap",
+"Clearwavsound",
+"https://freesound.org/people/Clearwavsound/sounds/524612",
+"CC BY 3.0"
+]
+]
 },
-"gh_laugh": {
+"gh_laugh1": {
 "g": "귀신",
-"t": "멀리서 웃는 소리",
-"len": 5.5,
-"loop": false
+"t": "멀리서 웃는 아이 1",
+"len": 3.0494558,
+"loop": false,
+"src": [
+[
+"Child's laugh 1 - medyk3D.wav",
+"medyk3D",
+"https://freesound.org/s/616088/",
+"CC0"
+]
+]
+},
+"gh_laugh2": {
+"g": "귀신",
+"t": "멀리서 웃는 아이 2",
+"len": 1.8664853,
+"loop": false,
+"src": [
+[
+"Young Female Child Laughing",
+"kim.headlee",
+"https://freesound.org/s/184616/",
+"CC0"
+]
+]
 },
 "gh_hum": {
 "g": "귀신",
-"t": "콧노래 (자장가풍, 새로 지은 가락)",
-"len": 16.5,
-"loop": false
+"t": "콧노래",
+"len": 9.8318141,
+"loop": false,
+"src": [
+[
+"Humming",
+"Engie201",
+"https://freesound.org/s/431524/",
+"CC0"
+]
+]
 },
 "sting1": {
 "g": "깜짝",
-"t": "깜짝 놀라는 소리 1",
-"len": 5.7999773,
-"loop": false
+"t": "깜짝 1 (피아노 줄)",
+"len": 3.1197732,
+"loop": false,
+"src": [
+[
+"Piano Shock Impact",
+"DianneLaChauveSouris",
+"https://freesound.org/people/DianneLaChauveSouris/sounds/460042",
+"CC0"
+]
+]
 },
 "sting2": {
 "g": "깜짝",
-"t": "깜짝 놀라는 소리 2",
-"len": 5.7999773,
-"loop": false
+"t": "깜짝 2 (낮은 쾅)",
+"len": 2.7548526,
+"loop": false,
+"src": [
+[
+"Horror Stinger/Impacts",
+"waffle.guy",
+"https://freesound.org/people/waffle.guy/sounds/867757",
+"CC0"
+]
+]
 },
 "sting3": {
 "g": "깜짝",
-"t": "깜짝 놀라는 소리 3",
-"len": 5.7999773,
-"loop": false
-},
-"riser": {
-"g": "깜짝",
-"t": "조여 오는 소리",
-"len": 8.1999773,
-"loop": false
+"t": "깜짝 3 (피아노 줄 긁기)",
+"len": 4.7442404,
+"loop": false,
+"src": [
+[
+"Horror piano strings glissando up high strings",
+"domestophonics",
+"https://freesound.org/s/423172/",
+"CC0"
+]
+]
 }
 }

@@ -197,9 +197,9 @@ def grow(P0_,N0,ln,layer,stray,curl,curt_p=.68):
 def smooth(G,it=2,keep=2):
     for _ in range(it): m=G.copy(); m[:,1:-1]=(G[:,:-2]+2*G[:,1:-1]+G[:,2:])/4; m[:,:keep]=G[:,:keep]; G=m
     return G
-def gap(G,amt=1.,wd=1.):          # 가닥마다 눈의 왼쪽이나 오른쪽 한쪽으로만 비켜 간다
-    y=G[...,1]; c=-.335+.03*np.sin(y*3); hw=.185*wd*np.interp(y,[eyeY-2.1,eyeY-1.2,eyeY-.5,eyeY+.22,eyeY+.50,eyeY+.85],[0,.42,.92,1.,.55,0.]); z=G[...,2]>.85; band=z&(abs(y-eyeY-.05)<.75); d0=G[...,0]-c
-    m=np.where(band.any(1),(d0*band).sum(1)/np.maximum(band.sum(1),1),1.); sd=np.where(m>0,1.,-1.)[:,None]; e=d0*sd; h=hw*amt; ne=np.where(e<2.2*hw,h+np.maximum(e+hw,0)*(2.2*hw-h)/np.maximum(3.2*hw,1e-6),e); G=G.copy(); use=z&(hw>1e-4)&(e<2.2*hw); G[...,0]=np.where(use,c+sd*np.maximum(ne,e*0+h*.98),G[...,0]); return G
+def gap(G,amt=1.,wd=1.):          # 앞머리를 가르마에서 양옆으로 갈라 두 눈·코·입이 드러나게 한다
+    y=G[...,1]; c=-.02+.035*np.sin(y*2.3+.6); hw=wd*np.interp(y,[eyeY-2.6,eyeY-1.75,eyeY-1.25,eyeY-.75,eyeY-.2,eyeY+.10,eyeY+.35,eyeY+.60,eyeY+.80],[.0,.26,.42,.51,.565,.53,.36,.14,0.]); z=G[...,2]>.45; band=z&(y<eyeY+.75)&(y>eyeY-1.5); d0=G[...,0]-c
+    m=np.where(band.any(1),(d0*band).sum(1)/np.maximum(band.sum(1),1),1.); sd=np.where(m>0,1.,-1.)[:,None]; e=d0*sd; h=hw*amt; lim=hw+.34; ne=h+np.maximum(e+hw,0)*(lim-h)/np.maximum(hw+lim,1e-6); G=G.copy(); use=z&(hw>1e-3)&(e<lim); G[...,0]=np.where(use,c+sd*np.maximum(ne,h*.97),G[...,0]); return G
 def pushout(G,lay,hug=None):
     q=G.reshape(-1,3).copy(); l=np.repeat(lay,G.shape[1])*np.tile(np.minimum(1,np.arange(G.shape[1])/3+.02),len(G))
     for kd,A,Nn,k in((hk,hv,hn,8),(colk,ALL,ALN,6)): s,n_,d_=surf(kd,A,Nn,q,k); m=(s<l)&(d_<.9)&(s>-1.); q+=n_*((l-s)*m)[:,None]
@@ -225,7 +225,7 @@ cl=np.linalg.norm(fe[:,None]-ce[None],axis=2).argmin(1); cl[big]=lb; CL=np.array
 CLW=CL.copy(); CLW[...,0]+=wa[:,None]*np.sin(t[None]*wf_[:,None]*6.3+wp[:,:1])*sst(.2,.8,t)[None]; CLW[...,2]+=wa[:,None]*.6*np.cos(t[None]*wf_[:,None]*5.1+wp[:,1:])*sst(.2,.8,t)[None]
 c_=(am[cl]*np.array([.95,1.,.45,0.])[kind]*hrng.uniform(.5,1.15,len(guides)))[:,None]*sst(.16,.95,t)[None]; c_=np.clip(c_,0,.9)
 guides=guides*(1-c_[...,None])+(CLW[cl]+(guides-CL[cl])*.0)*c_[...,None]+((CLW-CL)[cl])*(1-c_[...,None])*np.array([1,1,.6,0.])[kind][:,None,None]
-guides=smooth(guides,3); guides=smooth(gap(guides,1.),2); thin=(kind==2)&(hrng.random(len(guides))<.12); guides=pushout(guides,lay,cur); guides=smooth(guides,2,1); guides=pushout(guides,lay*.9,cur); gg=smooth(gap(guides,.92),1); guides=np.where(thin[:,None,None],guides,gg)
+guides=smooth(guides,3); guides=smooth(gap(guides,1.),2); thin=(kind==2)&(hrng.random(len(guides))<.035); guides=pushout(guides,lay,cur); guides=smooth(guides,2,1); guides=pushout(guides,lay*.9,cur); g0=guides; g1=pushout(smooth(gap(guides,.97),1),lay*.8); g1=gap(g1,.97); guides=np.where(thin[:,None,None],g0,g1)
 for _ in range(4):      # 옷과 어깨에서 꺾인 마디만 골라 편다
     a_=nrm(np.diff(guides,axis=1)); kk=(a_[:,1:]*a_[:,:-1]).sum(-1)<.80; kk=np.pad(kk,((0,0),(1,1))); kk=kk|np.roll(kk,1,1)|np.roll(kk,-1,1); kk[:,:2]=False; guides=np.where(kk[...,None],smooth(guides,3,2),guides)
 _q=guides.reshape(-1,3); _s,_,_=surf(hk,hv,hn,_q,8); _bad=((_s>.27)&(_q[:,1]>eyeY-.25)&(_q[:,2]<1.25)).reshape(len(guides),-1).any(1); _k=~_bad; guides,lay,wid,cur,kind,cl=guides[_k],lay[_k],wid[_k],cur[_k],kind[_k],cl[_k]; big=np.where(kind<2)[0]; print('들뜬 가닥 제거',_bad.sum())

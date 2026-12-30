@@ -1,6 +1,6 @@
 # 야간조사반
 - `school.html` : 폐교 둘러보기. 건물 바깥과 2층 복도를 손전등 들고 걷는다 (`?p=in` 복도부터, `?q=lite` 태블릿용, `?q=high` 고화질)
-- `sounds.html` : 음악과 효과음 모아 듣기. 소리는 모두 `tools/sound/make.py` 로 합성했다(외부 음원 없음)
+- `sounds.html` : 음악과 효과음 모아 듣기. 실제 녹음과 공개 음원을 `tools/sound2/pack.py` 로 다듬어 넣었다. 출처는 `CREDITS.md`
 - `ghost.html` : 귀신 형체 1 보기(서 있기, 쳐다보기, 걸어오기, 쫓아오기, 비명, 밝게 살펴보기, 뼈대 보기)
 - `art-request.html` : 이미지 AI 요청서
 - `src/ghost.js` : 형체 불러오기, 동작, 머리카락·옷자락 물리

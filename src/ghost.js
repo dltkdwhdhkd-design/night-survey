@@ -54,6 +54,7 @@ export class Ghost {
       const seg = []; for (let i = 0; i < n; i++) seg.push(pts[i + 1].clone().sub(pts[i]));
       const rel = pts.map(p => par.worldToLocal(p.clone())); const m = pts[Math.min(3, n)], out = V(c.kind === 'skirt' ? m.x : 0, 0, c.kind === 'skirt' ? m.z - .02 : 1).normalize(); return { out, kind: c.kind, front: c.kind === 'hair' && rel[Math.min(4, rel.length - 1)].z > .10, side: rel[Math.min(4, rel.length - 1)].x < -.004 ? -1 : 1, bones, par, n: n + 0, p: pts.map(p => p.clone()), q: pts.map(p => p.clone()), seg, len: seg.map(s => Math.max(1e-4, s.length())), dir: seg.map(s => s.clone().normalize()), rel, h: hash(bones[0].id) };
     });
+    { const hd = this.b('head'), e = V(); let n = 0; for (const k of ['eye.L', 'eye.R']) if (this.bones?.[k] || this.b(k)) { e.add(hd.worldToLocal(this.b(k).getWorldPosition(V()))); n++; } this.eyeL = n ? e.multiplyScalar(1 / n) : V(0, .03, .08); }
     this.skirt = this.chains.filter(c => c.kind === 'skirt'); const s = this.skirt; this.ring = s.map((c, i) => c.p.map((p, k) => p.distanceTo(s[(i + 1) % s.length].p[k])));
     // 충돌체 : [뼈A, 뼈B, 반지름A, 반지름B]
     this.caps = [['head', 'head', .098, .098, V(0, .045, .008)], ['neck01', 'head', .060, .060], ['spine01', 'spine03', .125, .135], ['spine03', 'root', .135, .13], ['upperarm01.L', 'shoulder01.L', .062, .085], ['upperarm01.R', 'shoulder01.R', .062, .085], ['upperleg01.L', 'lowerleg01.L', .098, .066], ['lowerleg01.L', 'foot.L', .066, .050], ['upperleg01.R', 'lowerleg01.R', .098, .066], ['lowerleg01.R', 'foot.R', .066, .050], ['upperarm01.L', 'lowerarm01.L', .058, .045], ['upperarm01.R', 'lowerarm01.R', .058, .045]].map(c => ({ a: cp(c[0]), b: cp(c[1]), ra: c[2], rb: c[3], off: c[4], A: V(), B: V() }));
@@ -122,26 +123,29 @@ export class Ghost {
   }
   _sim(dt, it, n) {
     for (const c of this.caps) { c.A.setFromMatrixPosition(c.a.matrixWorld); c.B.setFromMatrixPosition(c.b.matrixWorld); if (c.off) { c.B.copy(c.off).applyMatrix4(c.a.matrixWorld); c.A.copy(c.B); } }
-    const g = -9.0 * dt * dt, tmp = this._tmp || (this._tmp = [V(), V(), V(), V(), Q()]), [v, tg, ab, ap] = tmp, W = this.w, sc = W.scream * ss(.05, .35, this.mt), t = this.t; const hd = this.b('head'), fw = this._fw || (this._fw = V()); fw.set(0, 0, 1).applyQuaternion(hd.getWorldQuaternion(tmp[4])); const rt = this._rt || (this._rt = V()); rt.set(1, 0, 0).applyQuaternion(tmp[4]);
+    const g = -9.0 * dt * dt, tmp = this._tmp || (this._tmp = [V(), V(), V(), V(), Q()]), [v, tg, ab, ap] = tmp, W = this.w, sc = W.scream * ss(.05, .35, this.mt), t = this.t; const hd = this.b('head'), hm = this._hm || (this._hm = V()), h0 = this._h0 || (this._h0 = V().setFromMatrixPosition(hd.matrixWorld)); hm.setFromMatrixPosition(hd.matrixWorld).sub(h0); h0.add(hm); if (this._teleport || hm.lengthSq() > .25) hm.set(0, 0, 0); const hi = this._hi || (this._hi = new THREE.Matrix4()); hi.copy(hd.matrixWorld).invert(); const fw = this._fw || (this._fw = V()); fw.set(0, 0, 1).applyQuaternion(hd.getWorldQuaternion(tmp[4])); const rt = this._rt || (this._rt = V()); rt.set(1, 0, 0).applyQuaternion(tmp[4]);
     if (this._teleport) { this._teleport = false; for (const c of this.chains) c.p.forEach((p, i) => { p.copy(c.rel[i]).applyMatrix4(c.par.matrixWorld); c.q[i].copy(p); }); }
     for (const c of this.chains) {
-      const hair = c.kind === 'hair', pw = c.par.matrixWorld, damp = Math.pow(hair ? .10 : .03, dt * (hair ? 1.0 : 1.2));
+      const hair = c.kind === 'hair', pw = c.par.matrixWorld, damp = Math.pow(hair ? .015 : .03, dt * 1.2);
       c.p[0].copy(c.rel[0]).applyMatrix4(pw); c.q[0].copy(c.p[0]);
       for (let i = 1; i < c.p.length; i++) {
-        const p = c.p[i], q = c.q[i]; v.copy(p).sub(q).multiplyScalar(damp); if (v.lengthSq() > .01) v.setLength(.1); q.copy(p); p.add(v); p.y += g * (hair ? 1 - .25 * sc : 1); p.addScaledVector(this.wind, dt * dt);
-        if (hair && sc > .01) { // 비명 : 머리카락이 얼굴 양옆과 뒤로 밀려난다
-          const a = sc * dt * dt * (c.front ? 46 : 26) * (1 + .5 * noise(t * 12 + c.h * 40, i)); p.addScaledVector(rt, a * (c.side + .25 * noise(t * 7 + c.h * 9, 3))); p.addScaledVector(fw, -a * .55); p.y += a * (.10 + .25 * c.h); }
+        const p = c.p[i], q = c.q[i]; if (hair) { p.addScaledVector(hm, .86); q.addScaledVector(hm, .86); } v.copy(p).sub(q).multiplyScalar(damp); { const m = hair ? .022 : .1; if (v.lengthSq() > m * m) v.setLength(m); } q.copy(p); p.add(v); p.y += g * (hair ? 1 : 1); p.addScaledVector(this.wind, dt * dt);
+        if (hair && sc > .01) { // 비명 : 머리카락 끝이 얼굴 양옆으로 조금 들썩인다
+          const a = sc * dt * dt * 7 * (1 + .4 * noise(t * 9 + c.h * 40, i)); p.addScaledVector(rt, a * c.side); p.addScaledVector(fw, -a * .5); }
         // 뿌리 쪽은 모양을 지킨다
-        const u = i / c.p.length, k = hair ? (i === 1 ? .9 : i === 2 ? .55 : i === 3 ? (c.front ? .20 : .34) * (1 - sc * .9) : .012 * (1 - sc)) : c.kind === 'skirt' ? .16 * (1 - u) + .012 : .06 * (1 - u) + .004; tg.copy(c.rel[i]).applyMatrix4(pw); p.lerp(tg, 1 - Math.pow(1 - k, dt * 60));
+        const u = i / c.p.length, k = hair ? (i === 1 ? .92 : i === 2 ? .7 : i === 3 ? .45 : i === 4 ? .16 : .02) : c.kind === 'skirt' ? .16 * (1 - u) + .012 : .06 * (1 - u) + .004; tg.copy(c.rel[i]).applyMatrix4(pw); p.lerp(tg, 1 - Math.pow(1 - k, dt * 60));
       }
       const ow = this._ow || (this._ow = V()); if (!hair) ow.copy(c.out).transformDirection(pw);
       for (let r = 0; r < (hair ? 2 : 3); r++) {
         for (let i = 1; i < c.p.length; i++) { const a = c.p[i - 1], p = c.p[i]; v.copy(p).sub(a); const l = v.length() || 1e-5; p.copy(a).addScaledVector(v, c.len[i - 1] / l); }
         const j0 = hair ? 0 : c.kind === 'skirt' ? 2 : 0, j1 = hair ? 6 : this.caps.length; for (let i = hair ? 3 : 1; i < c.p.length; i++) { const p = c.p[i]; if (p.y < .02) p.y = .02; for (let j = j0; j < j1; j++) { const k = this.caps[j]; ab.copy(k.B).sub(k.A); const L2 = ab.lengthSq(); let u = L2 > 1e-8 ? clamp(v.copy(p).sub(k.A).dot(ab) / L2, 0, 1) : 0; ap.copy(k.A).addScaledVector(ab, u); v.copy(p).sub(ap); const R = lerp(k.ra, k.rb, u) + (hair ? .012 + .02 * c.h : c.kind === 'skirt' ? .036 : .024), d = v.length(); if (d < R) { if (hair) p.copy(ap).addScaledVector(v, R / (d || 1e-5)); else { const q0 = v.dot(ow); p.addScaledVector(ow, -q0 + Math.sqrt(Math.max(0, q0 * q0 - d * d + R * R))); } c.q[i].lerp(p, .35); } } }
+        if (hair) for (let i = 2; i < c.p.length; i++) { const p = c.p[i]; v.copy(p).applyMatrix4(hi); const w = this._face(v); if (w > 0 && v.x * c.side < w) { v.x = c.side * w; ab.copy(p); p.copy(v).applyMatrix4(hd.matrixWorld); c.q[i].add(ab.subVectors(p, ab).multiplyScalar(.9)); } }
       }
     }
     const S = this.skirt, N = S.length; for (let r = 0; r < 2; r++) for (let i = 0; i < N; i++) { const a = S[i], b = S[(i + 1) % N]; for (let k = 1; k < a.p.length; k++) { v.copy(b.p[k]).sub(a.p[k]); const d = v.length() || 1e-5, L = this.ring[i][k], f = d > L * 1.12 ? (d - L * 1.12) / d : d < L * .45 ? (d - L * .45) / d : 0; if (f) { a.p[k].addScaledVector(v, f * .45); b.p[k].addScaledVector(v, -f * .45); } } }
   }
+  // 얼굴 앞에는 머리카락이 들어오지 못한다 (머리 기준 자리 → 비워 둘 반너비)
+  _face(v) { const e = this.eyeL, y = v.y - e.y; if (v.z < e.z - .055 || v.z > e.z + .16 || y > .055 || y < -.20) return 0; return y > .008 ? .055 * (1 - (y - .008) / .047) : y > -.12 ? .055 : .055 * (1 - (-.12 - y) / .08); }
   _fit() {
     const pq = this._pq || (this._pq = Q()), d = this._d || (this._d = V()), r = this._r || (this._r = V()), q = this._q || (this._q = Q()), inv = this._i || (this._i = Q());
     for (const c of this.chains) { c.par.getWorldQuaternion(pq); for (let i = 0; i < c.n; i++) { d.copy(c.p[i + 1]).sub(c.p[i]).normalize(); r.copy(c.dir[i]).applyQuaternion(pq); q.setFromUnitVectors(r, d).multiply(pq); inv.copy(pq).invert(); c.bones[i].quaternion.copy(inv.multiply(q)); pq.copy(q); } }
