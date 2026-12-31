@@ -72,7 +72,7 @@ dl{margin:0;display:grid;grid-template-columns:5.2em 1fr;gap:7px 10px}dt{font-we
 .seg{display:flex;gap:6px;margin:6px 0 14px}.seg button{flex:1;padding:10px 6px;background:rgba(14,17,18,.72);border:1px solid #4c4839;font-weight:600}.seg button.on{background:#d3cbb0;color:var(--ink);border-color:#d3cbb0}
 .who{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px;padding:0;list-style:none}.who li{padding:7px 12px;background:rgba(14,17,18,.72);border-left:3px solid var(--c,#5c5744);font-weight:600}.who li.off{opacity:.4}
 .ln{color:#d8c99a;text-decoration:underline;text-underline-offset:4px;padding:8px 0;font-size:15px}.err{color:#e59a82}
-#load{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;padding:28px;background:#050607;font:20px var(--serif);color:var(--dim)}
+#load{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));pointer-events:none;padding:4px 10px;background:rgba(6,7,7,.7);font-size:14px;color:#d8c99a}
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gg .go{margin:0}
 /* 정체 공개 */
 .res{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,46%);pointer-events:none}.res>.scr{grid-column:2;pointer-events:auto;background:linear-gradient(90deg,transparent,rgba(4,5,6,.86) 12%);padding:26px 24px 30px 60px}

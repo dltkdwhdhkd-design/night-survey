@@ -1,4 +1,5 @@
 // 귀신 형체 : 모델 불러오기, 동작, 머리카락·옷자락 물리
+import { ktxOf, Q as QL } from './env.js';
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.module.js';
@@ -11,15 +12,16 @@ const eul = (x, y, z, o = 'YXZ') => new THREE.Quaternion().setFromEuler(new THRE
 
 export async function loadGhost(base, { lite = false, renderer } = {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  const tl = new THREE.TextureLoader(), an = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
-  const tex = (f, srgb, rep) => tl.loadAsync(base + f).then(t => { t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; });
+  const an = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+  const tex = (f, srgb, rep) => ktxOf(renderer).loadAsync(base + (lite ? 'lite/' : '') + f.replace('.webp', '.ktx2')).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; t.anisotropy = an; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; });
   const [g, rig, han, nac, hc, hn, hr, lc, ln, lr, bc, bn, br, cc, cn, fc, hac, ec, tc, flc] = await Promise.all([
     loader.loadAsync(base + (lite ? 'ghost1-lite.glb' : 'ghost1.glb')), fetch(base + 'ghost1.json').then(r => r.json()), tex('hair_n.webp'), tex('nail_c.webp', 1),
     tex('head_c.webp', 1, [1, 1]), tex('head_n.webp', 0, [1, 1]), tex('head_r.webp', 0, [1, 1]), tex('limbs_c.webp', 1), tex('limbs_n.webp'), tex('limbs_r.webp'), tex('torso_c.webp', 1), tex('torso_n.webp'), tex('torso_r.webp'),
     tex('cloth_c.webp', 1, [5, 5]), tex('cloth_n.webp', 0, [5, 5]), tex('fringe_c.webp', 1, [1, 1]), tex('hair_c.webp', 1), tex('eye_c.webp', 1), tex('teeth_c.webp', 1), tex('flesh_c.webp', 1, [2, 2])]);
-  const P = o => new THREE.MeshPhysicalMaterial({ vertexColors: true, color: 0xffffff, ...o }), skin = (c, n, r, s) => P({ map: c, normalMap: n, roughnessMap: r, normalScale: new THREE.Vector2(s, s), roughness: 1, metalness: 0, clearcoat: .22, clearcoatRoughness: .42 });
+  const Phys = o => { if (!QL.weak) return new THREE.MeshPhysicalMaterial(o); o = { ...o }; for (const k of ['clearcoat', 'clearcoatRoughness', 'specularIntensity', 'specularColor', 'anisotropy', 'anisotropyRotation']) delete o[k]; return new THREE.MeshStandardMaterial(o); };
+  const P = o => Phys({ vertexColors: true, color: 0xffffff, ...o }), skin = (c, n, r, s) => P({ map: c, normalMap: n, roughnessMap: r, normalScale: new THREE.Vector2(s, s), roughness: 1, metalness: 0, clearcoat: .22, clearcoatRoughness: .42 });
   // 머릿결 : 빛이 가닥을 가로질러 길게 번지고, 멀어져도 가는 올이 사라지지 않게 한다
-  const hair = new THREE.MeshPhysicalMaterial({ map: hac, normalMap: han, normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .36, metalness: 0, specularIntensity: .34, specularColor: new THREE.Color(.80, .84, .92), anisotropy: .5, anisotropyRotation: 0, alphaTest: .40, side: THREE.DoubleSide, alphaToCoverage: true });
+  const hair = Phys({ map: hac, normalMap: han, normalScale: new THREE.Vector2(.9, .9), vertexColors: true, roughness: .36, metalness: 0, specularIntensity: .34, specularColor: new THREE.Color(.80, .84, .92), anisotropy: .5, anisotropyRotation: 0, alphaTest: .40, side: THREE.DoubleSide, alphaToCoverage: true });
   hair.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     { vec2 tx = vMapUv * vec2(textureSize(map, 0)); vec2 ax = dFdx(tx), ay = dFdy(tx); float lod = max(0., .5 * log2(max(dot(ax, ax), dot(ay, ay)))); diffuseColor.a = min(1., diffuseColor.a * (1. + lod * .30)); }`); };
   const M = {

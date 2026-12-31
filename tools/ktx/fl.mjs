@@ -1,0 +1,1 @@
+import { enc } from './enc.mjs'; const R='/home/claude/night-survey/'; const l=console.log; console.log=()=>{}; for (const d of ['tex/lite/','tex/']) l(d, await enc(R+d+'esky.webp', R+d+'esky.ktx2', {u:1,sr:1,flip:1}));

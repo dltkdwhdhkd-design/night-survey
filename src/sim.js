@@ -14,8 +14,8 @@ export class Sim {
     let i = 0; for (const k in TOOL) for (let n = 0; n < TOOL[k].n; n++) this.S['I:' + i++] = { k, h: 0, v: 1, u: TOOL[k].u || 0 };
     this.log('귀신이 ' + nav.byId[this.x.fr].name + '에 자리를 잡고 있었다');
   }
-  static resume(nav, j) { const s = Object.create(Sim.prototype); return Object.assign(s, { nav, S: j.S, x: j.x, dif: j.S.dif, G: j.G, path: [], dirty: new Set(), ev: [], pos: {}, id: j.id }); }
-  save() { return { S: this.S, x: this.x, G: this.G, id: this.id }; }
+  static resume(nav, j) { const s = Object.create(Sim.prototype); return Object.assign(s, { nav, S: j.S, x: j.x, dif: j.S.dif, G: j.G, path: [], dirty: new Set(), ev: [], pos: j.pos || {}, id: j.id }); }
+  save() { return { S: this.S, x: this.x, G: this.G, id: this.id, pos: this.pos }; }
   set(k, v) { if (v === undefined) { if (k in this.S) { delete this.S[k]; this.dirty.add(k); } return; } this.S[k] = v; this.dirty.add(k); }
   mod(k, o) { this.set(k, { ...this.S[k], ...o }); }
   log(t) { this.x.log.push([Math.round(this.x.t), t]); if (this.x.log.length > 80) this.x.log.splice(1, 1); }
@@ -32,8 +32,10 @@ export class Sim {
   has(e) { return this.x.ev.includes(e); }
   is(id) { const g = this.x.g; return g === GI[id] || (g === GI.jangsan && this.x.mim === GI[id]); }
   /* ───── 사람 ───── */
-  join(p, n, c = 0) { const k = 'P:' + p; if (this.S[k]) this.mod(k, { on: 1, n, c }); else { this.set(k, { n, c, st: 0, in: 0, on: 1, hid: '', rev: 0, rv: 0 }); this.x.san[p] = 100; } }
-  leave(p) { if (!this.P(p)) return; for (const k of this.items(p)) this.drop(p, k); this.mod('P:' + p, { on: 0, hid: '' }); delete this.pos[p]; this.okCheck(); }
+  join(p, n, c = 0) { const o = this.x.off?.[p]; if (o) { delete this.x.off[p]; if (o.at && this.P(p)?.in && !this.P(p).st) { this.pos[p] = { ...o.at, t: this.now, v: 0 }; this.say('at', o.at, p); } } const k = 'P:' + p; if (this.S[k]) this.mod(k, { on: 1, n, c }); else { this.set(k, { n, c, st: 0, in: 0, on: 1, hid: '', rev: 0, rv: 0 }); this.x.san[p] = 100; } }
+  leave(p) { if (!this.P(p)) return; const q = this.pos[p]; (this.x.off ||= {})[p] = { t: 45, at: q ? { x: q.x, y: q.y, z: q.z, yaw: q.yaw || 0 } : null }; this.mod('P:' + p, { on: 0, hid: '' }); delete this.pos[p]; this.okCheck(); }
+  // 끊긴 사람의 물건은 45초 동안 맡아 두었다가, 돌아오지 않으면 있던 자리에 내려놓는다
+  away(dt) { for (const p in this.x.off || {}) { const o = this.x.off[p]; if ((o.t -= dt) > 0 || o.done) continue; o.done = 1; for (const k of this.items(p)) this.drop(p, k, o.at || (this.P(p)?.in ? { x: 6.4, y: 0, z: -.2 } : null)); } }
   items(p) { return Object.keys(this.S).filter(k => k.startsWith('I:') && this.S[k].h === p); }
   move(p, a) { const P = this.P(p); if (!P || !Array.isArray(a)) return; const [x, y, z, yaw, pit, fl] = a.map(Number), o = this.pos[p], t = this.now; if (![x, y, z, yaw].every(Number.isFinite)) return; let v = o?.v || 0; if (o && t > o.t + .02) { v = Math.min(6, Math.hypot(x - o.x, z - o.z) / (t - o.t)); v = o.v * .4 + v * .6; } this.pos[p] = { x, y, z, yaw, pit, t: o && t <= o.t + .02 ? o.t : t, v, fl: fl | 0 }; }
   drop(p, k, at) { const q = at || this.pos[p] || { x: 0, y: 0, z: 0 }, P = this.P(p); if (!P?.in) return this.set(k, { ...this.S[k], h: 0, v: 1, on: 0, x: undefined, y: undefined, z: undefined }); this.set(k, { ...this.S[k], h: 0, v: 0, x: r2(q.x), y: r2(q.y), z: r2(q.z), a: r2(q.a ?? q.yaw ?? 0) }); }
@@ -91,7 +93,7 @@ export class Sim {
   cool(dt) { const x = this.x, o = { ...this.S.tp }, fr = x.fr, low = this.has(1) ? -5 : 1.6; for (const r in o) { const base = 10.5 + (this.S.br && this.S['L:' + r] ? 1.5 : 0); if (r === fr) { const f = o[r] > 6 ? .075 : .045; o[r] = Math.max(low + .8 * Math.sin(this.now * .2), o[r] - f * dt); } else o[r] += Math.sign(base - o[r]) * Math.min(Math.abs(base - o[r]), .06 * dt); o[r] = r2(o[r]); } this.set('tp', o); }
   /* ───── 한 걸음 ───── */
   step(dt) {
-    const x = this.x, S = this.S; if (S.ph === 'over') return; if (S.ph === 'ready') { x.w0 = (x.w0 || 0) + dt; if (x.w0 > 150) this.begin(); return; } x.t += dt; const d = DIF[this.dif], t = x.t;
+    const x = this.x, S = this.S; if (S.ph === 'over') return; this.away(dt); if (S.ph === 'ready') { x.w0 = (x.w0 || 0) + dt; if (x.w0 > 150) this.begin(); return; } x.t += dt; const d = DIF[this.dif], t = x.t;
     if (S.ph === 'prep' && t >= d.prep) { this.set('ph', 'inv'); this.say('inv'); this.log('귀신이 깨어났다'); x.chk = t + 10; }
     if (S.ph === 'inv' && t >= d.prep + INV && !S.H) this.home('시간이 다 됐다'); if (S.ph === 'rep' && t >= x.repT) return this.finish();
     if (S.ph === 'rep') return; const A = this.alive(), I = this.inside(); if (!A.length && !S.H) { if (!this.pids(p => p.on && p.st === 1 && !p.rev).length || !x.solo) return this.home('모두 쓰러졌다'); }

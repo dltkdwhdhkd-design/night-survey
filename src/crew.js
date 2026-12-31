@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.module.js';
-import { maker } from './env.js';
+import { maker, Std } from './env.js';
 import { lit } from './bld.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), X = V(1), Y = V(0, 1), eul = (x, y, z) => Q().setFromEuler(new THREE.Euler(x, y, z, 'YXZ')), cl = (x, a, b) => Math.min(b, Math.max(a, x));
 export const COL = ['#d0452f', '#3f86c4', '#d9a52b', '#4f9a5a', '#a25cc0', '#3aa79c'];
@@ -12,7 +12,7 @@ export async function loadCrew({ lite, renderer }) {
   src = { g: g.scene, cc, cn }; return src;
 }
 function mats(col) {
-  const c = new THREE.Color(col), st = o => lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...o })), cloth = { map: src.cc, normalMap: src.cn, normalScale: new THREE.Vector2(.5, .5) }, k = new THREE.Color(1.5, 1.5, 1.5).lerp(c.clone().multiplyScalar(4.2), .55);
+  const c = new THREE.Color(col), st = o => lit(Std({ vertexColors: true, roughness: .85, ...o })), cloth = { map: src.cc, normalMap: src.cn, normalScale: new THREE.Vector2(.5, .5) }, k = new THREE.Color(1.5, 1.5, 1.5).lerp(c.clone().multiplyScalar(4.2), .55);
   return { skin: st({ roughness: .55 }), jacket: st({ ...cloth, color: k }), pants: st({ ...cloth, color: new THREE.Color(2.2, 2.2, 2.2) }), boot: st({ roughness: .45 }), glove: st({ roughness: .8 }), mask: st({ ...cloth, color: new THREE.Color(1.7, 1.7, 1.7) }), eye: st({ roughness: .1 }), lamp: new THREE.MeshBasicMaterial({ color: 0x555044, vertexColors: true }) };
 }
 export class Crew {

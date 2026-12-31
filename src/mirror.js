@@ -1,6 +1,7 @@
 // 벽거울 : 가까이 가면 실제로 비친다. 멀리서는 때 낀 은빛 면으로 보인다
 import * as THREE from 'three';
 import { lit } from './bld.js';
+import { Q } from './env.js';
 const V = () => new THREE.Vector3(), cl = (v, a, b) => Math.min(b, Math.max(a, v));
 let sd = 7; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
 function face(big, n) {      // 때, 긁힘, 금, 붉은 글씨. 알파는 비침을 가리는 정도
@@ -14,7 +15,7 @@ function face(big, n) {      // 때, 긁힘, 금, 붉은 글씨. 알파는 비�
 }
 export class Mirrors {
   constructor(scene, chunk, lite) {
-    this.lite = lite; this.L = []; this.cam = new THREE.PerspectiveCamera(); this.rt = new THREE.WebGLRenderTarget(lite ? 320 : 640, lite ? 480 : 960, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 }); this.u = { tR: { value: this.rt.texture } }; this.n = 0; const T = [[face(1, 21), face(1, 34)], [face(0), face(0)]];
+    this.lite = lite; this.L = []; this.cam = new THREE.PerspectiveCamera(); this.rt = new THREE.WebGLRenderTarget(Q.weak ? 192 : lite ? 320 : 640, Q.weak ? 288 : lite ? 480 : 960, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 }); this.u = { tR: { value: this.rt.texture } }; this.n = 0; const T = [[face(1, 21), face(1, 34)], [face(0), face(0)]];
     for (const k in chunk) for (const o of chunk[k]) if (o.userData.k === 'mirror') { for (const q of this.quads(o)) {
       const big = q.h > 1, M = new THREE.Matrix4(), on = { value: 0 }, m = new THREE.MeshStandardMaterial({ map: T[big ? 0 : 1][this.L.length % 2], color: 0xffffff, roughness: 1, metalness: 0 }); m.onBeforeCompile = s => { Object.assign(s.uniforms, { tR: this.u.tR, uM: { value: M }, uOn: on }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uM;varying vec4 vMr;').replace('#include <project_vertex>', '#include <project_vertex>\nvMr=uM*vec4(transformed,1.);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tR;uniform float uOn;varying vec4 vMr;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat film=texture2D(map,vMapUv).a;diffuseColor=vec4(texture2D(map,vMapUv).rgb*(film*film*.55+film*.06)+vec3(.045,.05,.05)*(1.-uOn),1.);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nvec2 mu=vMr.xy/vMr.w+(film-.2)*.006;totalEmissiveRadiance+=texture2D(tR,mu).rgb*vec3(.80,.86,.82)*(1.-film*.9)*uOn;'); }; lit(m);
       const g = new THREE.Mesh(new THREE.PlaneGeometry(q.w, q.h), m); g.position.copy(q.c).addScaledVector(q.n, .004); g.lookAt(g.position.clone().add(q.n)); g.updateMatrixWorld(true); g.receiveShadow = true; scene.add(g); this.L.push({ g, m, M, on, n: q.n, p: g.position, src: o });
@@ -26,8 +27,8 @@ export class Mirrors {
   }
   // 보이는 거울 가운데 가장 가까운 하나만 그린다
   render(R3, scene, cam, before, after) {
-    const far = this.lite ? 5 : 7.5; let best = null, bd = far; const e = cam.getWorldPosition(V()), f = cam.getWorldDirection(V()); for (const m of this.L) { const d = e.clone().sub(m.p), l = d.length(); m.g.visible = m.src.visible; if (!m.src.visible || l > bd || d.dot(m.n) < .05) { m.want = 0; continue; } m.want = 0; if (f.dot(d) > .3 * l && l > 1.6) continue; best = m; bd = l; }
-    for (const m of this.L) if (m !== best) m.on.value = 0; if (!best) return; const m = best, fade = cl((far - bd) / 1.2, 0, 1); if (this.lite && ++this.n % 2 && m.on.value) { m.on.value = fade; return; } m.on.value = fade;
+    const far = Q.weak ? 3 : this.lite ? 5 : 7.5; let best = null, bd = far; const e = cam.getWorldPosition(V()), f = cam.getWorldDirection(V()); for (const m of this.L) { const d = e.clone().sub(m.p), l = d.length(); m.g.visible = m.src.visible; if (!m.src.visible || l > bd || d.dot(m.n) < .05) { m.want = 0; continue; } m.want = 0; if (f.dot(d) > .3 * l && l > 1.6) continue; best = m; bd = l; }
+    for (const m of this.L) if (m !== best) m.on.value = 0; if (!best) return; const m = best, fade = cl((far - bd) / 1.2, 0, 1); if (this.lite && ++this.n % (Q.weak ? 3 : 2) && m.on.value) { m.on.value = fade; return; } m.on.value = fade;
     const v = this.cam, N = m.n, p = e.clone().addScaledVector(N, -2 * e.clone().sub(m.p).dot(N)), refl = q => q.addScaledVector(N, -2 * q.dot(N)); v.position.copy(p); v.up.copy(refl(new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion))); v.lookAt(p.clone().add(refl(f.clone()))); v.near = cam.near; v.far = 40; v.updateMatrixWorld(); v.projectionMatrix.copy(cam.projectionMatrix); v.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
     // 거울 네모만 화면에 가득 차게 잘라 그린다
     const w = m.g.geometry.parameters.width / 2, h = m.g.geometry.parameters.height / 2, vp = new THREE.Matrix4().multiplyMatrices(v.projectionMatrix, v.matrixWorldInverse); let x0 = 1, x1 = -1, y0 = 1, y1 = -1, bad = 0; for (const [a, b] of [[-w, -h], [w, -h], [w, h], [-w, h]]) { const q = new THREE.Vector4(a, b, 0, 1).applyMatrix4(m.g.matrixWorld).applyMatrix4(vp); if (q.w < .02) { bad = 1; continue; } x0 = Math.min(x0, q.x / q.w); x1 = Math.max(x1, q.x / q.w); y0 = Math.min(y0, q.y / q.w); y1 = Math.max(y1, q.y / q.w); } if (bad) { x0 = y0 = -1; x1 = y1 = 1; } x0 = Math.max(-1, x0 - .02); y0 = Math.max(-1, y0 - .02); x1 = Math.min(1, x1 + .02); y1 = Math.min(1, y1 + .02); if (x1 - x0 < .01 || y1 - y0 < .01) { m.on.value = 0; return; }
