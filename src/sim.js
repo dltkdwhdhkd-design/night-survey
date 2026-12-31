@@ -14,7 +14,7 @@ export class Sim {
     let i = 0; for (const k in TOOL) for (let n = 0; n < TOOL[k].n; n++) this.S['I:' + i++] = { k, h: 0, v: 1, u: TOOL[k].u || 0 };
     this.log('귀신이 ' + nav.byId[this.x.fr].name + '에 자리를 잡고 있었다');
   }
-  static resume(nav, j) { const s = Object.create(Sim.prototype); return Object.assign(s, { nav, S: j.S, x: j.x, dif: j.S.dif, G: j.G, path: [], dirty: new Set(), ev: [], pos: j.pos || {}, id: j.id }); }
+  static resume(nav, j) { const s = Object.create(Sim.prototype); s.open = id => !!s.S['D:' + id]; return Object.assign(s, { nav, S: j.S, x: j.x, dif: j.S.dif, G: j.G, path: [], dirty: new Set(), ev: [], pos: j.pos || {}, id: j.id }); }
   save() { return { S: this.S, x: this.x, G: this.G, id: this.id, pos: this.pos }; }
   set(k, v) { if (v === undefined) { if (k in this.S) { delete this.S[k]; this.dirty.add(k); } return; } this.S[k] = v; this.dirty.add(k); }
   mod(k, o) { this.set(k, { ...this.S[k], ...o }); }
@@ -43,7 +43,7 @@ export class Sim {
   op(p, o) {
     const P = this.P(p), S = this.S, [k, a, b] = o; if (!P || !P.on) return; const me = this.pos[p], n = P.n, near = (q, d = 3) => me && Math.hypot(q.x - me.x, q.z - me.z) < d && Math.abs((q.y ?? me.y) - me.y) < 2.4, over = S.ph === 'over';
     if (k === 'nb') { const v = [...S.nb]; if (a >= 0 && a < 6) { v[a] = (v[a] + 1) % 3; this.set('nb', v); } return; }
-    if (k === 'rp') { if (over) return; const r = { ...S.RP }; if (a === 'g') r.g = b | 0; if (a === 'h') r.h = b | 0; if (a === 'e') { const i = r.e.indexOf(b); r.e = i >= 0 ? r.e.filter(v => v !== b) : r.e.length < 4 ? [...r.e, b] : r.e; } this.set('RP', r); for (const q of this.pids(q => q.ok)) this.mod('P:' + q, { ok: 0 }); return; }
+    if (k === 'rp') { if (over || !Number.isInteger(b) || b < 0 || b > (a === 'e' ? 5 : 11)) return; const r = { ...S.RP }; if (a === 'g') r.g = b | 0; if (a === 'h') r.h = b | 0; if (a === 'e') { const i = r.e.indexOf(b); r.e = i >= 0 ? r.e.filter(v => v !== b) : r.e.length < 4 ? [...r.e, b] : r.e; } this.set('RP', r); for (const q of this.pids(q => q.ok)) this.mod('P:' + q, { ok: 0 }); return; }
     if (k === 'ok') { if (over || S.ph === 'ready') return; if (P.st === 0 && P.in) return this.say('msg', { t: '차량에서 내야 합니다' }, p); this.mod('P:' + p, { ok: a ? 1 : 0 }); return this.okCheck(); }
     if (over) return;
     if (k === 'caught') { const h = this.x.H; if (S.H === 2 && h && this.now > h.pause && P.st === 0 && !P.hid && me && D3(this.G, me) < 2.2 && (!h.only || h.only === p) && !(this.is('dalgyal') && me.v < .3) && this.now > h.blind) this.catch(p); return; }

@@ -1,7 +1,7 @@
 // 소리 : 겹쳐 도는 음악, 바탕 소리, 자리에서 나는 소리
 const MUS = { out: 'bgm_out', in: 'bgm_in', tension: 'bgm_tension', chase: 'bgm_chase' };
 export class Sound {
-  constructor(base = './sound/') { this.base = base; this.buf = new Map(); this.loops = {}; this.want = {}; this.on = true; this.last = {}; this.q = fetch(base + 'sounds.json').then(r => r.json()).then(j => this.meta = j); }
+  constructor(base = './sound/') { this.base = base; this.buf = new Map(); this.loops = {}; this.want = {}; this.on = true; this.last = {}; this.q = fetch(base + 'sounds.json').then(r => r.json()).then(j => this.meta = j).catch(() => this.meta = {}); }
   get ready() { return !!this.ctx && this.ctx.state === 'running'; }
   unlock() {            // 브라우저는 손을 댄 뒤에야 소리를 허락한다
     if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C(); this.master = c.createGain(); const l = c.createDynamicsCompressor(); l.threshold.value = -9; l.ratio.value = 8; l.attack.value = .003; l.release.value = .22; this.master.gain.value = this.on ? 1 : 0; this.master.connect(l).connect(c.destination); this.fx = c.createGain(); this.mus = c.createGain(); this.mus.gain.value = .9; this.fx.connect(this.master); this.mus.connect(this.master); }

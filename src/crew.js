@@ -1,4 +1,5 @@
 // 조사원 : 다른 조원의 모습. 걷기, 손전등 들기, 쓰러지기
+import { again } from './retry.js';
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../vendor/meshopt_decoder.module.js';
@@ -8,7 +9,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 export const COL = ['#d0452f', '#3f86c4', '#d9a52b', '#4f9a5a', '#a25cc0', '#3aa79c'];
 let src;
 export async function loadCrew({ lite, renderer }) {
-  const T = maker(lite, renderer), l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const [g, cc, cn] = await Promise.all([l.loadAsync('./models/bld/crew.glb'), T('models/ghost1/cloth_c', 1), T('models/ghost1/cloth_n')]);
+  const T = maker(lite, renderer), l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const [g, cc, cn] = await Promise.all([again(() => l.loadAsync('./models/bld/crew.glb')), T('models/ghost1/cloth_c', 1), T('models/ghost1/cloth_n')]);
   src = { g: g.scene, cc, cn }; return src;
 }
 function mats(col) {

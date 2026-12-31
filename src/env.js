@@ -1,5 +1,6 @@
 // 폐교 안팎 : 모델, 겹친 외벽 재질, 구운 조명
 import * as THREE from 'three';
+import { again, flat } from './retry.js';
 import { KTX2Loader } from '../vendor/KTX2Loader.js';
 import { tier } from './tier.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
@@ -11,7 +12,7 @@ export function maker(lite, renderer) {
   const an = Math.min(Q.weak ? 1 : lite ? 4 : 12, renderer.capabilities.getMaxAnisotropy()), tl = new THREE.TextureLoader();
   return (n, sr, o = {}) => {
     const key = n + (sr ? 1 : 0) + JSON.stringify(o); if (cache.has(key)) return cache.get(key); if (Q.weak && !sr && /_[nr]$/.test(n)) return Promise.resolve(null);
-    const u = './' + (n.includes('/') ? n : (lite ? 'tex/lite/' : 'tex/') + n), g = R8.test(n), p = (g ? tl.loadAsync(u + '.webp') : ktxOf(renderer).loadAsync(u + '.ktx2').catch(() => tl.loadAsync(u + '.webp'))).then(t => { t.flipY = false; if (g) t.format = THREE.RedFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = an; t.colorSpace = sr ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (o.uv1) t.channel = 1; t.needsUpdate = true; return t; }); cache.set(key, p); return p;
+    const u = './' + (n.includes('/') ? n : (lite ? 'tex/lite/' : 'tex/') + n), g = R8.test(n), web = () => again(() => tl.loadAsync(u + '.webp')).catch(e => { if (u.includes('tex/lite/')) return tl.loadAsync(u.replace('lite/', '') + '.webp'); throw e; }), p = (g ? web() : ktxOf(renderer).loadAsync(u + '.ktx2').catch(web)).catch(() => flat(n)).then(t => { t.flipY = false; if (g && !t.isDataTexture) t.format = THREE.RedFormat; t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = an; t.colorSpace = sr ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (o.uv1) t.channel = 1; t.needsUpdate = true; return t; }); cache.set(key, p); return p;
   };
 }
 // 가장 가벼운 설정에서는 요철과 반짝임을 빼고 셈이 싼 재질을 쓴다
@@ -65,7 +66,7 @@ function ground(t) {
       .replace('#include <color_fragment>', '').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=eR;').replace('#include <normal_fragment_maps>', Q.weak ? '' : 'normal=normalize((viewMatrix*vec4(eN,0.)).xyz);');
   }; return m;
 }
-export async function glb(url, cb) { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const g = (await l.loadAsync(url)).scene; const out = []; g.traverse(o => o.isMesh && out.push(o)); g.updateMatrixWorld(true); for (const o of out) cb(o, (o.name || o.parent.name).replace(/_\d+.*$/, '')); return g; }
+export async function glb(url, cb) { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const g = (await again(() => l.loadAsync(url))).scene; const out = []; g.traverse(o => o.isMesh && out.push(o)); g.updateMatrixWorld(true); for (const o of out) cb(o, (o.name || o.parent.name).replace(/_\d+.*$/, '')); return g; }
 export async function loadSchool({ lite, renderer }) {
   const T = maker(lite, renderer), P = async n => { const [map, normalMap, roughnessMap] = await Promise.all([T(n + '_c', 1), T(n + '_n'), T(n + '_r')]); return { map, normalMap, roughnessMap }; };
   const [ao, lm, fl, tr, wa, ce, me, gl, pa, de, ni, pk, pn] = await Promise.all([T('models/school/ao', 0, { uv1: 1, clamp: 1, full: 1 }), T('models/school/moon', 1, { uv1: 1, clamp: 1, full: 1 }), P('floor'), P('trim'), P('wall'), P('ceil'), P('metal'), P('glass'), P('paper'), T('debris_c', 1, { clamp: 1 }), T('night_c', 1), T('plank_c', 1), T('plank_n')]);

@@ -1,4 +1,5 @@
 // 시작 화면, 방 만들기와 들어가기, 판 진행
+import './retry.js';
 import { DefaultLoadingManager } from 'three';
 import { Play, wait } from './play.js';
 import { UI, el } from './ui.js';
@@ -11,11 +12,14 @@ import { tier } from './tier.js';
 import { Tut } from './tut.js';
 import { COL } from './crew.js';
 const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), opt = store.get('ns-opt') || {}, touch = matchMedia('(pointer:coarse)').matches, q = qs.get('q') || opt.q, lv = tier(q), lite = lv < 2;
+// 더 갈 수 없을 때 : 까만 화면 대신 까닭과 할 일을 보여 준다
+const dead = (h, p, b) => { $('#dead')?.remove(); const d = el('div', { id: 'dead' }, el('div', {}, el('h3', {}, h), el('p', {}, p), b ? el('button', { on: () => location.reload() }, b) : null)); document.body.append(d); $('#load').hidden = true; };
+if (!tier.gl) { dead('이 브라우저에서는 3D 화면을 열 수 없습니다', '크롬, 엣지, 사파리의 최신 버전으로 열어 주세요. 그래도 같으면 브라우저 설정에서 ‘그래픽(하드웨어) 가속’을 켜고 다시 열면 됩니다.', '다시 열기'); throw new Error('WebGL2 없음'); }
 const sid = (() => { let s = qs.get('sid') || store.get('ns-sid'); if (!s) { s = Math.random().toString(36).slice(2, 12); store.set('ns-sid', s); } return s; })(), st = { S: null, me: 0, seq: 0, t: 0, at: 0, sn: {}, lob: null, orb: null, hold: 0, now() { return this.t + (this.hold || !this.S || this.S.ph === 'ready' || this.S.ph === 'over' ? 0 : (performance.now() - this.at) / 1000); } };
 let host = null, net = null, self = null, screen = 'home', navP = null, msgT = ''; let tut = null; const tell = m => { if (tut) return tut.host.req(tut.self, JSON.parse(JSON.stringify(m))); if (self) host.req(self, JSON.parse(JSON.stringify(m))); else net?.tell(m); };
 const snd = new Sound(), ui = new UI(st, tell, snd, opt), play = new Play({ canvas: $('#c'), lite, weak: !lv, snd, st, tell, ui, opt }); ui.play = play; if (opt.snd === 0) snd.on = false;
 const wake = () => { snd.unlock(); setTimeout(() => { if (snd.ctx?.state === 'running') { snd.sync(); for (const e of ['pointerdown', 'pointerup', 'keydown', 'touchend']) removeEventListener(e, wake, true); snd.preload(Object.keys(snd.meta || {}).filter(k => !k.startsWith('bgm'))); } }, 60); }; for (const e of ['pointerdown', 'pointerup', 'keydown', 'touchend']) addEventListener(e, wake, true); document.addEventListener('visibilitychange', () => { if (snd.ctx) document.hidden ? snd.ctx.suspend() : snd.ctx.resume(); });
-snd.music({ out: .8 }); snd.loop('amb_wind', .7); const nav = () => navP ||= fetch('./models/bld/map.json').then(r => r.json()).then(m => new Nav(m));
+snd.music({ out: .8 }); snd.loop('amb_wind', .7); const nav = () => navP ||= fetch('./models/bld/map.json').then(r => r.json()).then(m => new Nav(m)).catch(e => { navP = null; throw e; });
 /* ───── 받은 말 ───── */
 let rt = 0; const later = () => { clearTimeout(rt); rt = setTimeout(() => { if (!st.S || $('#panel').hidden) return; if (ui.pan === 'note') ui.note(); else if (ui.pan === 'van') ui.van(); }, 40); };
 // 튜토리얼을 하는 동안 방에서 온 말은 뒤에서 받아 두고, 조사가 시작되면 바로 넘어간다
@@ -63,5 +67,5 @@ draw(); $('#nm') && $('#nm').addEventListener('keydown', e => e.stopPropagation(
 window.__g = { st, ui, play, snd, tell, solo, open, join, leave, get host() { return host; }, get net() { return net; }, get screen() { return screen; }, get tut() { return tut; }, tutor };
 const bar = $('#load'); bar.hidden = false; DefaultLoadingManager.onProgress = (u, a, b) => { bar.textContent = window.__ready ? '' : `화면 준비 중 ${Math.round(Math.min(a / Math.max(b, 60), 1) * 100)}%`; };
 { let b = ''; try { b = sessionStorage.getItem('ns-back') || ''; sessionStorage.removeItem('ns-back'); } catch { } if (b === 'join') { const r = store.get('ns-room'); r && join(r.c); } else if (b) { const h = Host.saved(b); h && open(b, h); } }
-await play.loadOut(); await play.R.compileAsync(play.So, play.cam).catch(() => { }); if (!qs.has('manual')) play.R.setAnimationLoop(loop); window.__out = true; await wait(300);
-try { await play.loadIn(); await play.warm(); } catch (e) { console.error(e); ui.toast('건물을 불러오지 못했습니다. 새로고침해 주세요'); throw e; } window.__ready = true; bar.hidden = true;
+try { await play.loadOut(); } catch (e) { console.error(e); dead('파일을 받지 못했습니다', '인터넷이 끊겼거나 느립니다. 와이파이를 확인하고 다시 불러와 주세요.', '다시 불러오기'); throw e; } await play.R.compileAsync(play.So, play.cam).catch(() => { }); if (!qs.has('manual')) play.R.setAnimationLoop(loop); window.__out = true; await wait(300);
+try { await play.loadIn(); await play.warm(); } catch (e) { console.error(e); if (net || host && host.kind !== 'solo') try { sessionStorage.setItem('ns-back', net ? 'join' : host.kind); } catch { } dead('건물을 받지 못했습니다', '인터넷이 끊겼거나 느립니다. 와이파이를 확인하고 다시 불러와 주세요.' + (net || host && host.kind !== 'solo' ? ' 하던 조사는 이어집니다.' : ''), '다시 불러오기'); throw e; } window.__ready = true; bar.hidden = true;

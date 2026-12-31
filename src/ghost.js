@@ -1,4 +1,5 @@
 // 귀신 형체 : 모델 불러오기, 동작, 머리카락·옷자락 물리
+import { again, flat } from './retry.js';
 import { ktxOf, Q as QL } from './env.js';
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
@@ -13,9 +14,9 @@ const eul = (x, y, z, o = 'YXZ') => new THREE.Quaternion().setFromEuler(new THRE
 export async function loadGhost(base, { lite = false, renderer } = {}) {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const an = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
-  const tex = (f, srgb, rep) => ktxOf(renderer).loadAsync(base + (lite ? 'lite/' : '') + f.replace('.webp', '.ktx2')).then(t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; t.anisotropy = an; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; });
+  const tex = (f, srgb, rep) => ktxOf(renderer).loadAsync(base + (lite ? 'lite/' : '') + f.replace('.webp', '.ktx2')).catch(() => again(() => new THREE.TextureLoader().loadAsync(base + f))).catch(() => flat(f.replace('.webp', ''))).then(t => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; t.anisotropy = an; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; });
   const [g, rig, han, nac, hc, hn, hr, lc, ln, lr, bc, bn, br, cc, cn, fc, hac, ec, tc, flc] = await Promise.all([
-    loader.loadAsync(base + (lite ? 'ghost1-lite.glb' : 'ghost1.glb')), fetch(base + 'ghost1.json').then(r => r.json()), tex('hair_n.webp'), tex('nail_c.webp', 1),
+    again(() => loader.loadAsync(base + (lite ? 'ghost1-lite.glb' : 'ghost1.glb'))), fetch(base + 'ghost1.json').then(r => r.json()), tex('hair_n.webp'), tex('nail_c.webp', 1),
     tex('head_c.webp', 1, [1, 1]), tex('head_n.webp', 0, [1, 1]), tex('head_r.webp', 0, [1, 1]), tex('limbs_c.webp', 1), tex('limbs_n.webp'), tex('limbs_r.webp'), tex('torso_c.webp', 1), tex('torso_n.webp'), tex('torso_r.webp'),
     tex('cloth_c.webp', 1, [5, 5]), tex('cloth_n.webp', 0, [5, 5]), tex('fringe_c.webp', 1, [1, 1]), tex('hair_c.webp', 1), tex('eye_c.webp', 1), tex('teeth_c.webp', 1), tex('flesh_c.webp', 1, [2, 2])]);
   const Phys = o => { if (!QL.weak) return new THREE.MeshPhysicalMaterial(o); o = { ...o }; for (const k of ['clearcoat', 'clearcoatRoughness', 'specularIntensity', 'specularColor', 'anisotropy', 'anisotropyRotation']) delete o[k]; return new THREE.MeshStandardMaterial(o); };
