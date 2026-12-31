@@ -1,0 +1,1 @@
+cd /home/claude/gh && python3 wearglb.py && cd /tmp/t3 && O=/home/claude/night-survey/models/ghost1 && for x in ":0.7" "-lite:0.4"; do npx gltfpack -i /home/claude/gh/out/wear.glb -o $O/wear${x%:*}.glb -cc -kn -ke -km -kv -vpf -vtf -vn 10 -si ${x#*:} >/dev/null; done

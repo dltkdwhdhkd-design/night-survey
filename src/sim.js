@@ -7,7 +7,7 @@ export class Sim {
     this.nav = nav; this.S = {}; this.dirty = new Set(); this.ev = []; this.pos = {}; this.id = 0;
     const d = this.dif = o.dif ?? 1; const g = o.ghost ?? Math.floor(R() * 12), rooms = nav.rooms.filter(r => !r.st && !/^c\d$/.test(r.id) && r.id !== 'hall').map(r => r.id);
     let show = [...GH[g].e]; if (DIF[d].ev === 2) show.splice(Math.floor(R() * 3), 1); if (GH[g].f != null) show.push(GH[g].f);
-    this.x = { g, ev: show, fr: pick(rooms), rooms, form: Math.floor(R() * 4), t: 0, tr: 0, act: 6, mv: 0, chk: 0, cool: 0, calm: 0, mani: rr(50, 90), hop: 90, mim: 0, mimT: 0, call: rr(60, 90), steal: rr(60, 90), tap: rr(30, 60), log: [], san: {}, cap: {}, H: null, bad: Math.floor(R() * 6), pins: 0, tT: 0, sT: 0, solo: !!o.solo, tgt: 0, n: { hunt: 0, down: 0 }, seenT: {} };
+    this.x = { g, ev: show, fr: pick(rooms), rooms, form: Math.floor(R() * 6), t: 0, tr: 0, act: 6, mv: 0, chk: 0, cool: 0, calm: 0, mani: rr(50, 90), hop: 90, mim: 0, mimT: 0, call: rr(60, 90), steal: rr(60, 90), tap: rr(30, 60), log: [], san: {}, cap: {}, H: null, bad: Math.floor(R() * 6), pins: 0, tT: 0, sT: 0, solo: !!o.solo, tgt: 0, n: { hunt: 0, down: 0 }, seenT: {} };
     this.G = nav.rand(this.x.fr); this.G.yaw = 0; this.path = []; const m = nav.m, bi = Math.floor(R() * m.brk.length), cu = pick(m.curse);
     Object.assign(this.S, { ph: 'ready', dif: d, br: 0, bk: bi, H: 0, CU: { k: pick(['ouija', 'doll', 'mirror']), r: cu.r, x: cu.x, y: r2(cu.y + cu.f * nav.FL), z: cu.z, f: cu.f }, tp: this.temps(true), RP: { g: -1, e: [], h: -1 }, nb: [0, 0, 0, 0, 0, 0], form: this.x.form });
     for (const r of nav.rooms) if (!r.st && R() < .16) this.S['L:' + r.id] = 1; for (const q of m.doors) this.S['D:' + q.id] = R() < .45 ? 1 : 0;
