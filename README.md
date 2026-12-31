@@ -3,6 +3,7 @@
 
 - `index.html` : 게임 본편. 혼자 조사, 조 만들기, 방 번호로 들어가기, 선생님 방(최대 4조 16명, QR, 조 나누기, 조별 지도와 정신력 보기, 멈춤)
 - `src/main.js` 시작 화면과 판 진행, `src/play.js` 1인칭 현장, `src/ui.js` 수첩·차량·결과, `src/teach.js` 선생님 화면
+- `src/site.js` 차량의 현장 지도, `src/tut.js` 튜토리얼, `src/mirror.js` 비치는 벽거울
 - `src/sim.js` 판을 굴리는 심판(방을 연 기기에서만 돈다), `src/data.js` 귀신·증거·장비·난이도 값, `src/nav.js` 길 찾기, `src/host.js`·`src/net.js` 접속
 - `models/bld/` 1·2층 건물, 장비, 조원 모델. `tools/bld/` 만드는 스크립트. 건물 형상을 바꾸면 `bake2.py` 로 조명을 다시 굽는다
 - 주소 뒤 `?q=lite` 가볍게, `?q=high` 좋게
