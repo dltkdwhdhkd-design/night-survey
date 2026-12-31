@@ -33,7 +33,23 @@ export async function loadGhost(base, { lite = false, renderer } = {}) {
     fringe: new THREE.MeshStandardMaterial({ map: fc, vertexColors: true, roughness: .95, side: THREE.DoubleSide, alphaTest: .35, alphaToCoverage: !lite }), hairA: hair, hairB: hair };
   for (const k in M) if (!['nail', 'wet', 'lash'].includes(k)) { if (k === 'cloth' || k === 'fringe') M[k].color.setRGB(.47, .49, .53); else M[k].color.setScalar(k.startsWith('skin') ? 1.0 : k.startsWith('hair') ? .55 : 1.3); }
   if (lite) g.scene.traverse(o => { if (o.name === 'hairB') o.visible = false; });
-  return new Ghost(g.scene, rig, M);
+  // 형체마다 다른 얼굴 : 눈구멍, 턱 길이, 검은 눈물, 찢어진 입가, 핏줄, 어둠 속에서 떠오르는 정도
+  const U = { uE: { value: new THREE.Vector4(.033, 1.6, .15, 0) }, uA: { value: new THREE.Vector4() }, uB: { value: new THREE.Vector4() }, uC: { value: new THREE.Vector4() }, uW: { value: 0 } };
+  const VS = `uniform vec4 uE,uA,uB,uC;varying vec3 vFr;`, VB = `vFr=position;{vec3 q=position;float ax=abs(q.x);vec2 e=vec2((ax-uE.x)/.021,(q.y-uE.y)/.016);float fr=smoothstep(uE.z-.05,uE.z-.015,q.z);
+ transformed.z-=uA.x*.016*exp(-dot(e,e)*.8)*fr;                                   // 눈구멍을 안으로
+ float dn=smoothstep(uE.y-.055,uE.y-.112,q.y)*smoothstep(uE.y-.17,uE.y-.118,q.y)*smoothstep(uE.z-.10,uE.z-.03,q.z);transformed.y-=uA.y*.034*dn;transformed.x*=1.-uA.y*.16*dn;   // 턱을 늘인다
+ float ck=exp(-pow((ax-.050)/.018,2.)-pow((q.y-(uE.y-.062))/.026,2.))*fr;transformed.z-=uA.z*.013*ck;transformed.x-=sign(q.x)*uA.z*.007*ck;   // 볼을 꺼뜨린다
+ }`;
+  const FS = `uniform vec4 uE,uA,uB,uC;varying vec3 vFr;float fh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i),fh(i+vec2(1,0)),f.x),mix(fh(i+vec2(0,1)),fh(i+1.),f.x),f.y);}`, FB = `{vec3 q=vFr;float ax=abs(q.x),fr=smoothstep(uE.z-.06,uE.z-.02,q.z);vec2 e=vec2((ax-uE.x)/.027,(q.y-uE.y+.002)/.021);float n=fn(q.xy*420.),n2=fn(q.xy*130.+7.),d=length(e)+(n2-.5)*.5;
+ float so=(1.-smoothstep(.55,1.55,d))*fr;diffuseColor.rgb*=mix(vec3(1.),vec3(.012,.008,.010),so*uB.x);
+ float tw=.0036+.0030*fn(vec2(q.y*90.,1.)),wx=(fn(vec2(q.y*70.,sign(q.x)*3.))-.5)*.006,len=smoothstep(uE.y-.022-.115*uB.y,uE.y-.030-.05*uB.y,q.y)*(1.-smoothstep(uE.y-.012,uE.y,q.y)),t1=1.-smoothstep(tw*.5,tw*1.5,abs(ax-uE.x-.003+wx)),t2=(1.-smoothstep(.0012,.0034,abs(ax-uE.x+.0095-wx*.7)))*smoothstep(uE.y-.085,uE.y-.05,q.y);diffuseColor.rgb*=mix(vec3(1.),vec3(.015,.010,.012),clamp(max(t1,t2)*len*fr*step(.01,uB.y),0.,1.)*.96);
+ float mx=smoothstep(.022,.030,ax)*(1.-smoothstep(.030+.032*uB.z,.036+.034*uB.z,ax)),my=uE.y-.0725+max(ax-.024,0.)*.62+(n-.5)*.0014,cut=(1.-smoothstep(.0010,.0030+.0016*(1.-(ax-.024)/.04),abs(q.y-my)))*mx,sh=(1.-smoothstep(.002,.011,abs(q.y-my)))*mx;diffuseColor.rgb*=mix(1.,.45,sh*fr*uB.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.003,.004),cut*fr*step(.01,uB.z));
+ float v=abs(fn(q.xy*55.+vec2(q.z*30.,0.))-.5)+abs(fn(q.xy*120.-3.)-.5)*.45,ve=(1.-smoothstep(.012,.050,v))*smoothstep(.028,.050,ax+max(0.,q.y-uE.y-.03)*.6);diffuseColor.rgb*=mix(vec3(1.),vec3(.30,.26,.40),ve*uB.w*fr);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.02,1.03,1.08),uC.y);diffuseColor.rgb*=mix(1.,.55+.75*smoothstep(uE.y-.16,uE.y-.02,q.y)*fr,uC.z);vGl=diffuseColor.rgb*uC.x*fr;}`;
+  { const m = M.skin_head, old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { old?.call(m, s, r); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VS).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VB); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FS).replace('void main() {', 'vec3 vGl;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n' + FB).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vGl;'); }; }
+  for (const k of ['lash', 'wet']) { const m = M[k]; m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VS).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VB); }; }
+  { const m = M.eye; m.onBeforeCompile = s => { s.uniforms.uW = U.uW; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uW;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.64,.66)*(.85+.15*diffuseColor.r),uW);'); }; }
+  const G = new Ghost(g.scene, rig, M); G.U = U; { const L = G.rp('eye.L'), R = G.rp('eye.R'); U.uE.value.set(Math.abs(L.x - R.x) / 2, (L.y + R.y) / 2, (L.z + R.z) / 2, 0); } return G;
 }
 
 export class Ghost {
@@ -49,6 +65,10 @@ export class Ghost {
     this.morph = { scream: 0, grin: 0, shut: 0 }; this.jaw = 0; this._chains(rig); this.stutter = 0; this.sim = true;
   }
   get boneCount() { return this.bones.length; }
+  // 얼굴 넷 : 0 검은 눈물, 1 늘어진 턱과 흰 눈, 2 검은 눈의 웃는 아이, 3 눈이 감겨 꺼진 얼굴
+  setFace(i) {
+    const f = this.fc = [{ A: [.55, .10, .55], B: [.94, 1, 0, .25], C: [.055, .35, .5], w: 0, eye: [1, 1, 1], em: .10, es: .94, jaw: .05, grin: .25, shut: 0 }, { A: [.8, 1, 1], B: [.92, .35, 0, .55], C: [.050, .7, .6], w: 1, eye: [1, 1, 1], em: .16, es: 1, jaw: .42, grin: 0, shut: 0 }, { A: [0, 0, 0], B: [.45, 0, 1, .35], C: [.075, .6, .3], w: 0, eye: [.006, .006, .008], em: 0, es: 1.26, jaw: .02, grin: 1, shut: 0 }, { A: [1, .35, .9], B: [1, .55, .55, 1], C: [.060, .3, .5], w: 0, eye: [.02, .02, .02], em: 0, es: .7, jaw: .16, grin: 0, shut: 1 }][i || 0]; const U = this.U; U.uA.value.set(...f.A, 0); U.uB.value.set(...f.B); U.uC.value.set(...f.C, 0); U.uW.value = f.w; const e = this.materials.eye; e.color.setRGB(f.eye[0] * 1.3, f.eye[1] * 1.3, f.eye[2] * 1.3); e.emissiveIntensity = f.em; for (const s of ['eye.L', 'eye.R']) this.b(s).scale.setScalar(f.es);
+  }
   setMode(m) { if (m === this.mode) return; this.mode = m; this.mt = 0; }
   _chains(rig) {
     const cp = n => this.b(n); this.chains = rig.chains.map(c => {
@@ -94,7 +114,7 @@ export class Ghost {
     // 눈동자 : 늘 보는 사람을 향한다
     const ey = clamp((yaw - 0) * (1 - L) * .5, -.45, .45), ex = clamp(-.45 * (1 - L), -.5, .5); this.eyeQ.slerp(eul(ex + noise(t * 3, 9) * .03, ey + (Math.floor(t * 1.3) % 5 === 0 ? .10 : 0), 0), .35); for (const s of ['eye.L', 'eye.R']) b(s).quaternion.copy(this.eyeQ);
     // 턱과 표정
-    const op = sc * ss(.02, .30, this.mt); const jt = op * .98 + ch * (.34 + .12 * noise(t * 9, 3)) + wk * .10 + st * .05 + id * .035 + Math.max(0, noise(t * 21, 4)) * .03; this.jaw += (jt - this.jaw) * (1 - Math.exp(-22 * dt)); b('jaw').quaternion.setFromAxisAngle(X, this.jaw); const m = this.morph; m.scream = op * 1.0 + ch * .5; m.grin = st * ss(1.2, 4.5, this.mt) * .58; m.shut = (id * .10); if (sc > .05) b('tongue01') && b('tongue01').quaternion.setFromAxisAngle(X, -.25 * op);
+    const op = sc * ss(.02, .30, this.mt); const jt = op * .98 + ch * (.34 + .12 * noise(t * 9, 3)) + wk * .10 + st * .05 + id * .035 + (this.fc?.jaw || 0) * (1 - op) + Math.max(0, noise(t * 21, 4)) * .03; this.jaw += (jt - this.jaw) * (1 - Math.exp(-22 * dt)); b('jaw').quaternion.setFromAxisAngle(X, this.jaw); const m = this.morph; m.scream = op * 1.0 + ch * .5; const F = this.fc || { grin: 0, shut: 0 }; m.grin = Math.max(st * ss(1.2, 4.5, this.mt) * .58, F.grin * (1 - op * .7)); m.shut = Math.max(id * .10, F.shut); if (sc > .05) b('tongue01') && b('tongue01').quaternion.setFromAxisAngle(X, -.25 * op);
     for (const n of ['skin_head', 'flesh', 'wet', 'lash']) { const me = this.meshes[n]; if (me && me.morphTargetInfluences) { me.morphTargetInfluences[0] = m.scream; me.morphTargetInfluences[1] = m.grin; me.morphTargetInfluences[2] = m.shut; } }
     // 팔
     for (const [s, sg] of [['L', 1], ['R', -1]]) {
