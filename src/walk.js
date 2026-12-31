@@ -1,10 +1,11 @@
 // 폐교 둘러보기 : 바깥과 복도를 손전등 들고 걷는다
 import * as THREE from 'three';
 import { loadSchool, loadExterior, sky } from './env.js';
+import { tier } from './tier.js';
 import { loadGhost } from './ghost.js';
 import { Sound, soundButton } from './sound.js';
 const snd = new Sound(); let where = '', evT = 7, ghT = 2, stepN = 0, seen = false, near = 0;
-const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches, lite = qs.get('q') ? qs.get('q') === 'lite' : touch;
+const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches, lite = tier(qs.get('q')) < 2;
 const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.3 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
 const cam = new THREE.PerspectiveCamera(62, 1, .06, 200), fl = new THREE.SpotLight(0xffefd0, 60, 34, .54, 1, 1.12), bnc = new THREE.PointLight(0xffe2b8, 0, 9, 1.6); fl.castShadow = true; fl.shadow.mapSize.setScalar(lite ? 1024 : 2048); fl.shadow.bias = -.0005; fl.shadow.normalBias = .015; fl.shadow.camera.near = .25;
 const L = new THREE.Vector3(.50, .616, -.609).normalize(), W = {}; let cur, on = true, ghost, gon = false, last = 0, fps = 60;

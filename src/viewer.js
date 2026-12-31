@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { tier } from './tier.js';
 import { loadGhost } from './ghost.js';
 import { loadSchool } from './env.js';
 import { Sound, soundButton } from './sound.js';
 const snd = new Sound(); let sT = 1.5, sLast = '';
-const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches, lite = qs.get('q') ? qs.get('q') === 'lite' : touch;
+const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), touch = matchMedia('(pointer:coarse)').matches, lite = tier(qs.get('q')) < 2;
 const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.4 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
 const S = new THREE.Scene(); S.background = new THREE.Color(0x020304); S.fog = new THREE.FogExp2(0x020304, .05);
 const cam = new THREE.PerspectiveCamera(58, 1, .05, 60); S.add(cam); const room = await loadSchool({ lite, renderer: R }); S.add(room);

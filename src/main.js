@@ -6,12 +6,13 @@ import { Nav } from './nav.js';
 import { Net } from './net.js';
 import { Host, store } from './host.js';
 import { DIF } from './data.js';
+import { tier } from './tier.js';
 import { Tut } from './tut.js';
 import { COL } from './crew.js';
-const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), opt = store.get('ns-opt') || {}, touch = matchMedia('(pointer:coarse)').matches, q = qs.get('q') || opt.q, lite = q ? q === 'lite' : touch;
+const $ = s => document.querySelector(s), qs = new URLSearchParams(location.search), opt = store.get('ns-opt') || {}, touch = matchMedia('(pointer:coarse)').matches, q = qs.get('q') || opt.q, lv = tier(q), lite = lv < 2;
 const sid = (() => { let s = qs.get('sid') || store.get('ns-sid'); if (!s) { s = Math.random().toString(36).slice(2, 12); store.set('ns-sid', s); } return s; })(), st = { S: null, me: 0, seq: 0, t: 0, at: 0, sn: {}, lob: null, orb: null, hold: 0, now() { return this.t + (this.hold || !this.S || this.S.ph === 'ready' || this.S.ph === 'over' ? 0 : (performance.now() - this.at) / 1000); } };
 let host = null, net = null, self = null, screen = 'home', navP = null, msgT = ''; let tut = null; const tell = m => { if (tut) return tut.host.req(tut.self, JSON.parse(JSON.stringify(m))); if (self) host.req(self, JSON.parse(JSON.stringify(m))); else net?.tell(m); };
-const snd = new Sound(), ui = new UI(st, tell, snd, opt), play = new Play({ canvas: $('#c'), lite, snd, st, tell, ui, opt }); ui.play = play; if (opt.snd === 0) snd.on = false;
+const snd = new Sound(), ui = new UI(st, tell, snd, opt), play = new Play({ canvas: $('#c'), lite, weak: !lv, snd, st, tell, ui, opt }); ui.play = play; if (opt.snd === 0) snd.on = false;
 const wake = () => { snd.unlock(); setTimeout(() => { if (snd.ctx?.state === 'running') { snd.sync(); for (const e of ['pointerdown', 'pointerup', 'keydown', 'touchend']) removeEventListener(e, wake, true); snd.preload(Object.keys(snd.meta || {}).filter(k => !k.startsWith('bgm'))); } }, 60); }; for (const e of ['pointerdown', 'pointerup', 'keydown', 'touchend']) addEventListener(e, wake, true); document.addEventListener('visibilitychange', () => { if (snd.ctx) document.hidden ? snd.ctx.suspend() : snd.ctx.resume(); });
 snd.music({ out: .8 }); snd.loop('amb_wind', .7); const nav = () => navP ||= fetch('./models/bld/map.json').then(r => r.json()).then(m => new Nav(m));
 /* ───── 받은 말 ───── */
