@@ -31,11 +31,13 @@ export class Nav {
     }
     p.y = this.y(p.x, p.z, this.floor(p.x, p.z, p.y)); return p;
   }
+  // 손이 닿나 : 같은 방이거나 사이가 트여야 한다. 벽 너머 것은 만질 수 없다
+  touch(p, q, open, r) { const a = this.room(p.x, p.z, p.y).id; return a === (r || this.room(q.x, q.z, q.y).id) || this.see(p, q, open, 1); }
   // 두 점 사이가 트였나. 창은 볼 수 있고 문은 열려야 보인다
-  see(a, b, open) {
+  see(a, b, open, hand) {
     const fa = this.floor(a.x, a.z, a.y), fb = this.floor(b.x, b.z, b.y), sa = this.shaft(a.x, a.z), sb = this.shaft(b.x, b.z); if (Math.abs(a.y - b.y) > 2.2 || (fa !== fb && !(sa && sa === sb))) return false;
     const cut = c => { let t0 = 0, t1 = 1; for (const [p, d, l, h] of [[a.x, b.x - a.x, c.x0, c.x1], [a.z, b.z - a.z, c.z0, c.z1]]) { if (Math.abs(d) < 1e-9) { if (p < l || p > h) return false; } else { let u = (l - p) / d, v = (h - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false; } } return true; };
-    for (const c of this.cols[fa]) if (c.h > 1.45 && !c.win && cut(c)) return false; for (const d of this.doors) if (d.f === fa && !open(d.id) && cut(this.doorBox(d))) return false;
+    for (const c of this.cols[fa]) if (c.h > 1.45 && (hand || !c.win) && cut(c)) return false; for (const d of this.doors) if (d.f === fa && !open(d.id) && cut(this.doorBox(d))) return false;
     if (sa && sa === sb && fa !== fb && cut({ x0: this.sx0, x1: this.sx1, z0: sa.mid - .04, z1: sa.mid + .04 })) return false; return true;
   }
   /* ---------- 길 찾기 ---------- */
@@ -51,7 +53,7 @@ export class Nav {
     }
   }
   flood(f, x, z) { const s = this.key(f, x, z), S = new Set([s]), q = [s]; while (q.length) for (const [n] of this.near(q.pop())) if (!S.has(n)) { S.add(n); q.push(n); } return S; }
-  snap(f, x, z) { const k = this.key(f, x, z), [F, i, j] = this.un(k); if (this.reach.has(k)) return k; let b = -1, m = 1e9; for (let a = -5; a < 6; a++) for (let c = -5; c < 6; c++) { const I = i + a, J = j + c; if (I < 0 || J < 0 || I >= this.nx || J >= this.nz || !this.reach.has((F * this.nz + J) * this.nx + I)) continue; const d = a * a + c * c; if (d < m) { m = d; b = (F * this.nz + J) * this.nx + I; } } return b < 0 ? k : b; }
+  snap(f, x, z) { const k = this.key(f, x, z), [F, i, j] = this.un(k); if (this.reach.has(k)) return k; let b = -1, m = 1e9; const y = F * this.FL, rm = this.room(x, z, y).id; for (let a = -5; a < 6; a++) for (let c = -5; c < 6; c++) { const I = i + a, J = j + c; if (I < 0 || J < 0 || I >= this.nx || J >= this.nz || !this.reach.has((F * this.nz + J) * this.nx + I)) continue; const d = a * a + c * c + (this.room(this.cx(I), this.cz(J), y).id === rm ? 0 : 99); if (d < m) { m = d; b = (F * this.nz + J) * this.nx + I; } } return b < 0 ? k : b; }
   path(a, b) {      // a, b {x,y,z} → 지나갈 점 [[x,z,f]…]
     const s = this.snap(this.floor(a.x, a.z, a.y), a.x, a.z), g = this.snap(this.floor(b.x, b.z, b.y), b.x, b.z), N = this.nx * this.nz * 2; const G = this._g ||= new Float32Array(N), P = this._p ||= new Int32Array(N), T = this._t ||= new Uint32Array(N); const tick = this._n = (this._n || 0) + 1;
     const [gf, gi, gj] = this.un(g), h = k => { const [f, i, j] = this.un(k); if (f === gf) return Math.hypot(i - gi, j - gj); let m = 1e9; for (const st of this.st) { const [si, sj] = this.ij(this.sx1, st.mid); m = Math.min(m, Math.hypot(i - si, j - sj) + Math.hypot(gi - si, gj - sj)); } return m; };

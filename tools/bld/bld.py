@@ -316,7 +316,7 @@ def f_lib(a,b):
     for v in(2.45,4.05,5.65):
         for u in(1.95,3.45): place(shelf,XA+u,a+v-.155,np.pi,None,w=1.45,seed=int(u*10+v*3)); place(shelf,XA+u,a+v+.155,0,None,w=1.45,seed=int(u*11+v*5))
         col(FI,XA+1.22,a+v-.31,XA+4.18,a+v+.31,1.95)
-    [place(shelf,XA+u,b-.21,np.pi,(1.45,.30,1.9),w=1.45,seed=int(u*9)) for u in(2.3,3.8)]; place(ltable,XA+5.25,a+3.6,PIh,(1.9,.74,.72)); [place(chair,XA+5.25-.62,a+3.6+q,-PIh+np.pi+R.normal()*.3,None,c=(0,0,0),b=0) for q in(-.45,.5)]; place(tdesk,XA+3.2,a+.75,0,(1.2,.66,.75),seed=12); lk('lib',5.6,.34,a,0); spot('curse','lib',XA+5.25,.72,a+3.4); [spot('throw','lib',XA+5.2,.73,a+q) for q in(3.1,4.1)]; hide('lib','책상',XA+3.2,a+.75,np.pi)
+    [place(shelf,XA+u,b-.21,np.pi,(1.45,.30,1.9),w=1.45,seed=int(u*9)) for u in(2.3,3.8)]; place(ltable,XA+5.25,a+3.6,PIh,(1.9,.74,.72)); [place(chair,XA+5.25-.62,a+3.6+q,-PIh+np.pi+R.normal()*.3,None,c=(0,0,0),b=0) for q in(-.45,.5)]; place(tdesk,XA+3.2,a+.75,0,(1.2,.66,.75),seed=12); lk('lib',5.6,.34,a,0); spot('curse','lib',XA+5.25,.72,a+3.4); [spot('throw','lib',XA+5.2,.73,a+q) for q in(3.1,4.1)]; hide('lib','책상',XA+3.2,a+.75,0)
 def f_cast(a,b):
     place(console,XA+5.15,(a+b)/2+.1,-PIh,(1.7,.72,.9)); place(ochair,XA+4.35,(a+b)/2,1.7); place(speaker,XA+5.65,a+.38,-.3,(.44,.34,.7)); place(shelf,XA+3.0,b-.21,np.pi,(1.4,.30,1.9),w=1.4,seed=14,fill=.7); lk('cast',2.05,.34,a,0); box('board',(1.6,.9,.012),(XA+3.7,1.6,a+.058),bev=.002,col=(.20,.18,.15)); [box('board',(.14,.9,.02),(XA+2.98+k*.24,1.6,a+.07),bev=.004,col=(.26,.23,.18)) for k in range(7)]; spot('brk','cast',XA+4.4,1.5,b-.055,np.pi); spot('curse','cast',XA+5.0,.76,(a+b)/2+.75); spot('throw','cast',XA+3.0,1.95,b-.22)
 def f_store(a,b):
