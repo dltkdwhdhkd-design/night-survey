@@ -35,7 +35,7 @@ export async function loadBuilding({ lite, renderer }) {
     const f = p.y > map.FL / 2 ? 1 : 0, st = room?.st, inC = !room || room.id[0] === 'c' && /^c\d$/.test(room.id);
     for (const k in chunk) {
       const kf = +(k.match(/_(\d)$/)?.[1] || k[1]) - 1, d = near(B[k], p); let v;
-      if (/^n\d/.test(k)) v = kf === f; else if (/^c\d\d/.test(k)) v = (kf === f || st) && d < far; else { const id = k.slice(0, -2), r = map.rooms.find(r => r.id === id && r.f === kf); v = id === room?.id || (kf === f && inC && d < far * .7) || (r?.st && (id === room?.id || inC && d < far * .7)) || (kf === f && st && near(B[k], p) < .4 && false); }
+      if (/^n\d/.test(k)) v = kf === f; else if (/^c\d\d/.test(k)) v = (kf === f || st) && d < (kf === f && (inC || room?.id === 'hall') ? 99 : far); else { const id = k.slice(0, -2), r = map.rooms.find(r => r.id === id && r.f === kf); v = id === room?.id || (kf === f && inC && d < far * .7) || (r?.st && (id === room?.id || inC && d < far * .7)) || (kf === f && st && near(B[k], p) < .4 && false); }
       for (const o of chunk[k]) o.visible = v;
     }
   }

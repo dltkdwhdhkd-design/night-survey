@@ -19,9 +19,10 @@ export class Host {
     if (this.on && n - (this.sv || 0) > 4000) { this.sv = n; this.save(); } if (this.cls && n - (this.vw || 0) > 700) { this.vw = n; this.view(1); }
   }
   out(g, L, n) {
-    const q = this.G[g], s = q.sim, d = s.flush(); if (d) { q.seq++; const m = ['d', q.seq, d]; for (const p of L) { this.tell(p, m); if (p.link?.via === '중계') p.hq = 3; } }
-    if (s.ev.length) { for (const [to, m] of s.ev) for (const p of L) if (!to || to === String(p.id)) this.tell(p, m); s.ev.length = 0; }
-    const gh = s.ghost(), sp = [+s.G.x.toFixed(2), +s.G.y.toFixed(2), +s.G.z.toFixed(2), +(s.G.yaw || 0).toFixed(2)]; let m; for (const p of L) if (n - (p.pl || 0) > (p.link?.via === '중계' ? 300 : 125)) { p.pl = n; m ??= ['ps', gh, L.filter(p => s.pos[p.id]).map(p => { const o = s.pos[p.id]; return [p.id, +o.x.toFixed(2), +o.y.toFixed(2), +o.z.toFixed(2), +(o.yaw || 0).toFixed(2), +(o.pit || 0).toFixed(2), o.fl, p.sel || 0]; })]; if (gh || L.length > 1) this.tell(p, !gh && s.S['P:' + p.id]?.st === 2 ? ['ps', sp, m[2]] : m); }
+    const q = this.G[g], s = q.sim, d = s.flush(), wt = this.wt?.g === g ? this.wt : null; if (d) { q.seq++; const m = ['d', q.seq, d]; wt?.rx(JSON.parse(JSON.stringify(m))); for (const p of L) { this.tell(p, m); if (p.link?.via === '중계') p.hq = 3; } }
+    if (s.ev.length) { if (wt) for (const [to, m] of s.ev) if (!to || to === wt.id) wt.rx(m); for (const [to, m] of s.ev) for (const p of L) if (!to || to === String(p.id)) this.tell(p, m); s.ev.length = 0; }
+    const w = this.wt?.g === g ? this.wt : null;
+    const gh = s.ghost(), sp = [+s.G.x.toFixed(2), +s.G.y.toFixed(2), +s.G.z.toFixed(2), +(s.G.yaw || 0).toFixed(2)]; let m; const mk = () => ['ps', gh, L.filter(p => s.pos[p.id]).map(p => { const o = s.pos[p.id]; return [p.id, +o.x.toFixed(2), +o.y.toFixed(2), +o.z.toFixed(2), +(o.yaw || 0).toFixed(2), +(o.pit || 0).toFixed(2), o.fl, p.sel || 0]; })]; if (w && n - (w.pl || 0) > 90) { w.pl = n; const x = mk(); w.rx(!gh && s.S['P:' + w.id]?.st === 2 ? ['ps', sp, x[2]] : x); } for (const p of L) if (n - (p.pl || 0) > (p.link?.via === '중계' ? 300 : 125)) { p.pl = n; m ??= mk(); if (gh || L.length > 1) this.tell(p, !gh && s.S['P:' + p.id]?.st === 2 ? ['ps', sp, m[2]] : m); }
   }
   lobby() { return { c: this.cls ? 1 : 0, lk: this.lock ? 1 : 0, on: this.on ? 1 : 0, N: this.N, code: this.code, dif: this.G.map(g => g.dif), k: this.kind, m: [...this.P.values()].map(p => [p.id, p.n, p.g, p.on ? 1 : 0, p.c | 0]), lead: [...this.P.values()].find(p => p.local)?.id || 0 }; }
   push() { this.lv++; const m = ['lb', this.lobby()]; for (const p of this.P.values()) this.tell(p, m); this.view(); }
