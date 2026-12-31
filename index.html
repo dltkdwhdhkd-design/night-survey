@@ -15,4 +15,7 @@
 <div id="title"><div id="tbox"></div></div>
 <div id="toast" role="status"></div><div id="panel" hidden></div><div id="modal" hidden></div><div id="black"></div>
 <div id="load" hidden><span></span></div>
-<script type="module" src="./src/main.js"></script></body></html>
+<script>
+// 새로 올린 것이 바로 보이게 : 바뀐 파일만 새로 받고 시작한다
+(async () => { const go = () => { const s = document.createElement('script'); s.type = 'module'; s.src = './src/main.js'; document.body.append(s); }; try { const T = ms => new Promise((_, n) => setTimeout(n, ms)), n = await Promise.race([fetch('./ver.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()), T(4000)]); let o = null; try { o = JSON.parse(localStorage.getItem('ns-ver')); } catch { } const L = Object.keys(n).filter(k => (o || {})[k] !== n[k] && (o || !/^models/.test(k))); if (L.length) { await Promise.race([Promise.all(L.map(k => fetch('./' + k, { cache: 'reload' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }))), T(20000)]); try { localStorage.setItem('ns-ver', JSON.stringify(n)); } catch { } if (L.includes('style.css')) { const c = document.querySelector('link[rel=stylesheet]'), d = c.cloneNode(); d.href = './style.css'; c.after(d); d.onload = () => c.remove(); } if (L.includes('index.html') && !sessionStorage.getItem('ns-re')) { sessionStorage.setItem('ns-re', 1); return location.reload(); } } } catch { } try { sessionStorage.removeItem('ns-re'); } catch { } go(); })();
+</script></body></html>
