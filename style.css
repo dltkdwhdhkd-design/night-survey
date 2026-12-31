@@ -87,3 +87,4 @@ dl{margin:0;display:grid;grid-template-columns:5.2em 1fr;gap:7px 10px}dt{font-we
 @media(max-height:480px){#tut{width:min(380px,44vw);padding:7px 12px 5px}#tut p{font-size:13.5px;line-height:1.4}#tut b{font-size:18px}#pad{grid-template-columns:repeat(3,64px);gap:6px}#pad button{height:46px}#pad button.main{height:58px}#slots button{height:48px;width:84px}#caps{bottom:calc(96px + env(safe-area-inset-bottom))}#read{bottom:calc(70px + env(safe-area-inset-bottom))}#title h1{font-size:48px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #dead{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:24px;background:#07090a}#dead>div{max-width:440px}#dead h3{font-size:24px;margin:0 0 12px}#dead p{margin:0 0 20px;line-height:1.7;color:#cfc8b2}#dead button{padding:13px 22px;background:#d8cfb4;color:#1a1814;font-weight:700}
+#title:not([hidden])~#modal:not([hidden]){pointer-events:auto;background:rgba(2,3,4,.7)}
